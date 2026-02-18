@@ -3,327 +3,1572 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Athens Sailing Routes - 2 Week Itineraries</title>
+    <title>Athens Sailing Routes — April 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #0a1628;
-            color: white;
-            height: 100vh;
-            display: flex;
-        }
-        
-        #sidebar {
-            width: 320px;
-            background: linear-gradient(180deg, #1a2744 0%, #0d1929 100%);
-            padding: 20px;
-            overflow-y: auto;
-            box-shadow: 2px 0 20px rgba(0,0,0,0.5);
-            z-index: 1000;
-        }
-        
-        h1 {
-            font-size: 1.5em;
-            margin-bottom: 10px;
-            background: linear-gradient(135deg, #60a5fa, #34d399);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        .subtitle {
-            font-size: 0.85em;
-            color: #94a3b8;
-            margin-bottom: 20px;
-        }
-        
-        .route-card {
-            background: rgba(255,255,255,0.05);
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 12px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-        
-        .route-card:hover {
-            background: rgba(255,255,255,0.1);
-            transform: translateX(5px);
-        }
-        
-        .route-card.active {
-            border-color: currentColor;
-            background: rgba(255,255,255,0.12);
-        }
-        
-        .route-card h3 {
-            font-size: 1em;
-            margin-bottom: 8px;
-        }
-        
-        .route-card p {
-            font-size: 0.8em;
-            color: #94a3b8;
-            line-height: 1.5;
-        }
-        
-        .route-card .duration {
-            font-size: 0.7em;
-            margin-top: 8px;
-            opacity: 0.7;
-        }
-        
-        #map {
-            flex: 1;
-            height: 100vh;
-        }
-        
-        .route-1 { border-color: #60a5fa; color: #60a5fa; }
-        .route-2 { border-color: #34d399; color: #34d399; }
-        .route-3 { border-color: #f472b6; color: #f472b6; }
-        .route-4 { border-color: #fbbf24; color: #fbbf24; }
-        .route-5 { border-color: #a78bfa; color: #a78bfa; }
-        
-        .info-box {
-            background: rgba(0,0,0,0.7);
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 20px;
-            font-size: 0.8em;
-        }
-        
-        .info-box h4 {
-            margin-bottom: 8px;
-            color: #60a5fa;
-        }
-        
-        .info-box ul {
-            margin-left: 15px;
-            color: #94a3b8;
-        }
-        
-        .info-box li {
-            margin-bottom: 5px;
-        }
-        
-        .leaflet-popup-content {
-            color: #1a2744;
-        }
-        
-        .leaflet-popup-content h4 {
-            margin: 0 0 5px 0;
-            color: #1e40af;
-        }
-        
-        .leaflet-popup-content p {
-            margin: 0;
-            font-size: 0.9em;
-        }
+/* ============================================
+   Athens Sailing Routes — Scandinavian Editorial
+   ============================================ */
+
+:root {
+    --bg: #f7f5f2;
+    --bg-card: #ffffff;
+    --bg-sidebar: #faf9f7;
+    --text: #1a1a1a;
+    --text-muted: #6b6560;
+    --text-light: #9b9590;
+    --accent: #2d2926;
+    --border: #e8e4df;
+    --border-light: #f0ece8;
+    --radius: 8px;
+    --radius-lg: 14px;
+    --shadow: 0 2px 20px rgba(0,0,0,0.06);
+    --shadow-hover: 0 8px 40px rgba(0,0,0,0.10);
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, sans-serif;
+    --transition: 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+
+    --route-1: #3d5a6e;
+    --route-2: #6e4a3d;
+    --route-3: #4a6e3d;
+    --route-4: #6e3d5a;
+    --route-5: #3d6e6a;
+    --route-6: #5a3d6e;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--bg);
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* ---- Layout ---- */
+.app {
+    display: flex;
+    height: 100vh;
+}
+
+/* ---- Sidebar ---- */
+.sidebar {
+    width: 420px;
+    min-width: 420px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 100;
+}
+
+.sidebar-header {
+    padding: 2rem 1.5rem 0;
+    flex-shrink: 0;
+}
+
+.sidebar-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-title em {
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+.sidebar-subtitle {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.sidebar-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text-light);
+    background: rgba(0,0,0,0.03);
+    padding: 0.35rem 0.7rem;
+    border-radius: 20px;
+    margin-bottom: 1.25rem;
+}
+
+/* Route cards container */
+.routes-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem 1.5rem 1.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+.routes-list::-webkit-scrollbar {
+    width: 5px;
+}
+.routes-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+.routes-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+/* Route card */
+.route-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: all var(--transition);
+    border: 2px solid transparent;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.route-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 2px 0 0 2px;
+    transition: opacity var(--transition);
+    opacity: 0.6;
+}
+
+.route-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+}
+
+.route-card:hover::before {
+    opacity: 1;
+}
+
+.route-card.active {
+    border-color: var(--card-color);
+    box-shadow: var(--shadow-hover);
+}
+
+.route-card.active::before {
+    opacity: 1;
+}
+
+.route-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.route-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+}
+
+.route-card-badge {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 0.75rem;
+}
+
+.route-card p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin-bottom: 0.6rem;
+}
+
+.route-card-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.72rem;
+    color: var(--text-light);
+    flex-wrap: wrap;
+}
+
+.route-card-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* Detail panel */
+.detail-panel {
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    width: 420px;
+    min-width: 420px;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+    z-index: 50;
+}
+
+.detail-panel.open {
+    display: flex;
+}
+
+.detail-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border-light);
+    flex-shrink: 0;
+}
+
+.detail-back {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-light);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: color var(--transition);
+}
+
+.detail-back:hover {
+    color: var(--text);
+}
+
+.detail-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.25rem;
+}
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.detail-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.detail-difficulty {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+
+.difficulty-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-light);
+}
+
+.difficulty-dot.filled {
+    background: var(--text-muted);
+    border-color: var(--text-muted);
+}
+
+.difficulty-label {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    margin-left: 0.35rem;
+}
+
+/* Detail content scroll */
+.detail-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.5rem 2rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+.detail-content::-webkit-scrollbar {
+    width: 5px;
+}
+.detail-content::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+.detail-section {
+    margin-bottom: 1.5rem;
+}
+
+.detail-section-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border-light);
+}
+
+/* Weather box */
+.weather-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.weather-item {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 0.6rem 0.75rem;
+}
+
+.weather-item-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.2rem;
+}
+
+.weather-item-value {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+}
+
+/* Day-by-day itinerary */
+.day-item {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.day-item:last-child {
+    border-bottom: none;
+}
+
+.day-number {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.day-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.day-destination {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 400;
+    margin-bottom: 0.15rem;
+}
+
+.day-details {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.day-stats {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+    font-size: 0.68rem;
+    color: var(--text-light);
+}
+
+.day-highlight {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+    font-style: italic;
+}
+
+/* Highlights list */
+.highlights-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.highlight-item {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+}
+
+.highlight-icon {
+    flex-shrink: 0;
+    font-size: 0.9rem;
+    margin-top: 0.1rem;
+}
+
+.highlight-text {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.highlight-text strong {
+    color: var(--text);
+    font-weight: 500;
+}
+
+/* Pros/Cons */
+.pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.pros-list, .cons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.pros-label, .cons-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+}
+
+.pros-label { color: #4a6e3d; }
+.cons-label { color: #6e4a3d; }
+
+.pro-item, .con-item {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    padding-left: 0.75rem;
+    position: relative;
+}
+
+.pro-item::before {
+    content: '+';
+    position: absolute;
+    left: 0;
+    color: #4a6e3d;
+    font-weight: 600;
+}
+
+.con-item::before {
+    content: '-';
+    position: absolute;
+    left: 0;
+    color: #6e4a3d;
+    font-weight: 600;
+}
+
+/* Map area */
+.map-container {
+    flex: 1;
+    position: relative;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+/* Custom popup */
+.leaflet-popup-content-wrapper {
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-hover) !important;
+    padding: 0 !important;
+}
+
+.leaflet-popup-content {
+    margin: 0 !important;
+    padding: 1rem 1.25rem !important;
+    font-family: var(--font-body) !important;
+    color: var(--text) !important;
+    min-width: 200px;
+}
+
+.leaflet-popup-content h4 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 0.25rem;
+}
+
+.leaflet-popup-content .popup-note {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.leaflet-popup-content .popup-stats {
+    font-size: 0.72rem;
+    color: var(--text-light);
+}
+
+.leaflet-popup-tip {
+    box-shadow: none !important;
+}
+
+/* Weather panel overlay */
+.weather-overlay {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1000;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow);
+    max-width: 260px;
+    font-size: 0.82rem;
+}
+
+.weather-overlay-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+}
+
+.weather-overlay-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.weather-overlay-row span:last-child {
+    font-weight: 500;
+    color: var(--text);
+}
+
+/* Vote section */
+.vote-section {
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-sidebar);
+    flex-shrink: 0;
+}
+
+.vote-section-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+}
+
+.vote-section-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+}
+
+.vote-name-field {
+    margin-bottom: 0.5rem;
+}
+
+.vote-name-field input {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    color: var(--text);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color var(--transition);
+}
+
+.vote-name-field input:focus {
+    border-color: var(--accent);
+}
+
+.vote-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.vote-btn {
+    flex: 1;
+    min-width: 0;
+    padding: 0.55rem 0.5rem;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vote-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.15);
+}
+
+.vote-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.vote-result {
+    display: none;
+    padding-top: 0.5rem;
+}
+
+.vote-result.show {
+    display: block;
+}
+
+.vote-tally {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.tally-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+}
+
+.tally-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: var(--border-light);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.tally-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.tally-count {
+    font-weight: 600;
+    min-width: 20px;
+    text-align: right;
+    font-size: 0.72rem;
+}
+
+.tally-voters {
+    font-size: 0.68rem;
+    color: var(--text-light);
+    margin-top: 0.25rem;
+    font-style: italic;
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 1100px) {
+    .detail-panel {
+        width: 360px;
+        min-width: 360px;
+    }
+    .sidebar {
+        width: 360px;
+        min-width: 360px;
+    }
+}
+
+@media (max-width: 900px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        max-height: 45vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .detail-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        min-width: 100%;
+        height: 100vh;
+        z-index: 200;
+    }
+
+    .map-container {
+        flex: 1;
+        min-height: 55vh;
+    }
+
+    .weather-overlay {
+        top: 0.5rem;
+        right: 0.5rem;
+        max-width: 200px;
+        padding: 0.75rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* ---- Loading animation ---- */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.route-card {
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+}
+
+.route-card:nth-child(1) { animation-delay: 0.05s; }
+.route-card:nth-child(2) { animation-delay: 0.1s; }
+.route-card:nth-child(3) { animation-delay: 0.15s; }
+.route-card:nth-child(4) { animation-delay: 0.2s; }
+.route-card:nth-child(5) { animation-delay: 0.25s; }
+.route-card:nth-child(6) { animation-delay: 0.3s; }
     </style>
 </head>
 <body>
-    <div id="sidebar">
-        <h1>⛵ Athens Sailing Routes</h1>
-        <p class="subtitle">2-Week Itineraries from Piraeus</p>
-        
-        <div class="route-card route-1" onclick="showRoute(0)">
-            <h3>🌊 Classic Cyclades</h3>
-            <p>Mykonos, Paros, Naxos, Santorini, Milos - the iconic Greek experience with stunning beaches and vibrant nightlife.</p>
-            <p class="duration">⚠️ Note: Can be windy (Meltemi) July-Aug</p>
+    <div class="app">
+        <!-- Sidebar: Route List -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-eyebrow">2-Week Sailing Itineraries</div>
+                <h1 class="sidebar-title">Athens <em>Sailing Routes</em></h1>
+                <p class="sidebar-subtitle">Six researched routes from Piraeus/Lavrion. Each with day-by-day stops, distances, anchorages, and restaurants.</p>
+                <span class="sidebar-date">&#9875; April 18 &ndash; May 2, 2026</span>
+            </div>
+
+            <div class="routes-list" id="routesList">
+                <!-- Generated by JS -->
+            </div>
+
+            <div class="vote-section" id="voteSection">
+                <div class="vote-section-title">Which route?</div>
+                <p class="vote-section-sub">Vote for your preferred itinerary.</p>
+                <div class="vote-name-field">
+                    <input type="text" id="voterName" placeholder="Your name" autocomplete="given-name" />
+                </div>
+                <div class="vote-buttons" id="voteButtons">
+                    <!-- Generated by JS -->
+                </div>
+                <div class="vote-result" id="voteResult">
+                    <div class="vote-tally" id="voteTally"></div>
+                    <div class="tally-voters" id="tallyVoters"></div>
+                </div>
+            </div>
         </div>
-        
-        <div class="route-card route-2" onclick="showRoute(1)">
-            <h3>🏛️ Saronic & Peloponnese</h3>
-            <p>Hydra, Spetses, Monemvasia, Navplion - sheltered waters perfect for beginners, rich in history.</p>
-            <p class="duration">✓ Best for: Calmer waters, shorter distances</p>
+
+        <!-- Detail Panel -->
+        <div class="detail-panel" id="detailPanel">
+            <div class="detail-header">
+                <button class="detail-back" id="detailBack">&larr; All routes</button>
+                <h2 class="detail-title" id="detailTitle"></h2>
+                <div class="detail-meta" id="detailMeta"></div>
+                <div class="detail-difficulty" id="detailDifficulty"></div>
+            </div>
+            <div class="detail-content" id="detailContent"></div>
         </div>
-        
-        <div class="route-card route-3" onclick="showRoute(2)">
-            <h3>🌀 Cyclades Deep Loop</h3>
-            <p>Sifnos, Folegandros, Sikinos, Amorgos, Anafi - authentic, less touristy islands with traditional Greek culture.</p>
-            <p class="duration">⚠️ More sailing hours required</p>
-        </div>
-        
-        <div class="route-card route-4" onclick="showRoute(3)">
-            <h3>⛰️ Northern Cyclades & Evia</h3>
-            <p>Andros, Tinos, Delos, Syros - mix of islands and mainland, includes UNESCO archaeological site.</p>
-            <p class="duration">✓ Great for: History & culture lovers</p>
-        </div>
-        
-        <div class="route-card route-5" onclick="showRoute(4)">
-            <h3>🌅 Dodecanese One-Way</h3>
-            <p>Patmos, Leros, Kos, Symi, Rhodes - adventure route with longer passages, exotic island feel.</p>
-            <p class="duration">⚠️ One-way fees may apply</p>
-        </div>
-        
-        <div class="info-box">
-            <h4>💡 Sailing Tips</h4>
-            <ul>
-                <li>Best months: May-June, Sept-Oct</li>
-                <li>Less wind, fewer crowds</li>
-                <li>July-Aug: Hot & windy (Meltemi)</li>
-                <li>Click a route to see it on map</li>
-            </ul>
+
+        <!-- Map -->
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="weather-overlay" id="weatherOverlay">
+                <div class="weather-overlay-title">Late April Conditions</div>
+                <div class="weather-overlay-row"><span>Air temp</span><span>19&ndash;22&deg;C</span></div>
+                <div class="weather-overlay-row"><span>Sea temp</span><span>16&ndash;18&deg;C</span></div>
+                <div class="weather-overlay-row"><span>Wind</span><span>F3&ndash;5 (10&ndash;20kt)</span></div>
+                <div class="weather-overlay-row"><span>Daylight</span><span>~13.5h</span></div>
+                <div class="weather-overlay-row"><span>Meltemi</span><span>Not active</span></div>
+            </div>
         </div>
     </div>
-    
-    <div id="map"></div>
-    
-    <script>
-        // Initialize map centered on Aegean
-        const map = L.map('map').setView([37.5, 25.0], 8);
-        
-        // Add tile layer (dark style)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '©OpenStreetMap, ©CartoDB',
-            maxZoom: 19
+
+<script>
+// ============================================
+// DATA
+// ============================================
+
+const ROUTES = [
+    {
+        id: 'classic-cyclades',
+        name: 'Classic Cyclades',
+        emoji: '&#9875;',
+        color: '#3d5a6e',
+        colorLight: '#e8eef2',
+        totalNM: 275,
+        sailingDays: 12,
+        restDays: 2,
+        difficulty: 3,
+        difficultyLabel: 'Intermediate',
+        base: 'Lavrion',
+        type: 'Round trip',
+        tagline: 'The iconic Greek islands \u2014 Mykonos, Santorini, Milos, and the western Cyclades.',
+        description: 'The route every sailor dreams of. Start in Lavrion, hop through Kea and Kythnos to reach the heart of the Cyclades. Highlights include Mykonos nightlife, Naxos beaches, Santorini sunsets, and the volcanic landscape of Milos. Return via Serifos and Sifnos.',
+        weather: { air: '18\u201322\u00b0C', sea: '16\u201317\u00b0C', wind: 'F3\u20135 (10\u201320kt, N/NW)', rain: '3\u20134 days in April' },
+        pros: ['Iconic islands & views', 'Great nightlife options', 'Excellent provisioning', 'Well-charted waters'],
+        cons: ['Windiest region in spring', 'Most expensive moorings', 'Can be crowded at Santorini', 'Longer passages (30+ NM)'],
+        highlights: [
+            { icon: '\ud83c\udf05', text: '<strong>Santorini caldera</strong> \u2014 arguably the most famous sunset in the world' },
+            { icon: '\ud83c\udfdd\ufe0f', text: '<strong>Milos</strong> \u2014 Sarakiniko moon-landscape beach, 70+ unique beaches' },
+            { icon: '\ud83c\udf1f', text: '<strong>Mykonos</strong> \u2014 windmills, Little Venice, world-class nightlife' },
+            { icon: '\ud83c\udfdb\ufe0f', text: '<strong>Naxos Portara</strong> \u2014 the massive marble gate of an unfinished temple of Apollo' },
+            { icon: '\ud83c\udf7d\ufe0f', text: '<strong>Sifnos</strong> \u2014 gastronomic capital of the Cyclades. Don\'t miss revithada (chickpea stew)' }
+        ],
+        days: [
+            { day: 1, dest: 'Lavrion \u2192 Kea', nm: 14, hours: '2\u20133h', note: 'Easy warm-up sail. Korissia harbor or Vourkari bay.' },
+            { day: 2, dest: 'Kea \u2192 Kythnos', nm: 15, hours: '3h', note: 'Kolona double beach. Hot springs at Loutra.' },
+            { day: 3, dest: 'Kythnos \u2192 Sifnos', nm: 27, hours: '5h', note: 'Food island! Vathy anchorage. Revithada & mastelo.' },
+            { day: 4, dest: 'Sifnos \u2192 Milos', nm: 22, hours: '4h', note: 'Sarakiniko & Kleftiko. Adamas port.' },
+            { day: 5, dest: 'Milos \u2192 Ios', nm: 35, hours: '6\u20137h', note: 'Longest leg. Ios port sheltered. Homer\'s tomb nearby.' },
+            { day: 6, dest: 'Ios \u2192 Santorini', nm: 20, hours: '3\u20134h', note: 'Anchor in Vlichada (south) or caldera. Sunset at Oia.' },
+            { day: 7, dest: 'Santorini (rest)', nm: 0, hours: '\u2014', note: 'Explore Fira, wine tasting, hike Fira-Oia trail.' },
+            { day: 8, dest: 'Santorini \u2192 Naxos', nm: 38, hours: '6\u20137h', note: 'Portara gate at sunset. Best beaches in Cyclades.' },
+            { day: 9, dest: 'Naxos \u2192 Paros', nm: 17, hours: '3h', note: 'Naoussa old port. Excellent restaurants & bars.' },
+            { day: 10, dest: 'Paros \u2192 Mykonos', nm: 20, hours: '3\u20134h', note: 'Little Venice, windmills. Ornos Bay anchorage.' },
+            { day: 11, dest: 'Mykonos (rest)', nm: 0, hours: '\u2014', note: 'Day trip to Delos (UNESCO). Or beach day.' },
+            { day: 12, dest: 'Mykonos \u2192 Syros', nm: 20, hours: '3\u20134h', note: 'Ermoupoli \u2014 neoclassical capital of Cyclades.' },
+            { day: 13, dest: 'Syros \u2192 Kea', nm: 40, hours: '7h', note: 'Longer passage. Ioulida hilltop village.' },
+            { day: 14, dest: 'Kea \u2192 Lavrion', nm: 14, hours: '2\u20133h', note: 'Easy return. Check-out by 17:00.' }
+        ],
+        stops: [
+            { name: 'Lavrion', coords: [37.7133, 24.0567], note: 'Start/End' },
+            { name: 'Kea', coords: [37.6000, 24.3333], note: 'Ancient Karthea' },
+            { name: 'Kythnos', coords: [37.3833, 24.4167], note: 'Hot springs' },
+            { name: 'Sifnos', coords: [37.0333, 24.7167], note: 'Food capital' },
+            { name: 'Milos', coords: [36.7434, 24.4446], note: 'Sarakiniko' },
+            { name: 'Ios', coords: [36.7270, 25.2630], note: 'Golden Beach' },
+            { name: 'Santorini', coords: [36.3932, 25.4615], note: 'Caldera views' },
+            { name: 'Naxos', coords: [37.1033, 25.3783], note: 'Portara gate' },
+            { name: 'Paros', coords: [37.0833, 25.1500], note: 'Naoussa port' },
+            { name: 'Mykonos', coords: [37.4467, 25.3289], note: 'Windmills' },
+            { name: 'Syros', coords: [37.4333, 24.9167], note: 'Ermoupoli' },
+            { name: 'Kea (return)', coords: [37.6000, 24.3333], note: 'Return' },
+            { name: 'Lavrion (return)', coords: [37.7133, 24.0567], note: 'End' }
+        ]
+    },
+    {
+        id: 'saronic-peloponnese',
+        name: 'Saronic & Peloponnese',
+        emoji: '\ud83c\udfdb\ufe0f',
+        color: '#6e4a3d',
+        colorLight: '#f2ece8',
+        totalNM: 232,
+        sailingDays: 12,
+        restDays: 2,
+        difficulty: 2,
+        difficultyLabel: 'Beginner-friendly',
+        base: 'Alimos Marina',
+        type: 'Round trip',
+        tagline: 'Sheltered waters, medieval towns, car-free islands. Best for less experienced crews.',
+        description: 'The ideal first-time Greek sailing route. Protected Saronic Gulf waters, short daily passages, and some of Greece\'s most fascinating stops: car-free Hydra, medieval Monemvasia, historic Nafplio, and the pine-scented island of Spetses.',
+        weather: { air: '19\u201322\u00b0C', sea: '16\u00b0C', wind: 'F3\u20135 (10\u201320kt, NE)', rain: '4\u20135 days in April' },
+        pros: ['Calmest sailing in Greece', 'Short daily passages', 'Rich history everywhere', 'Excellent for beginners'],
+        cons: ['Cooler sea temp (16\u00b0C)', 'No classic Cycladic scenery', 'Hydra harbor can be crowded', 'Longest leg is 41 NM'],
+        highlights: [
+            { icon: '\ud83d\udeab', text: '<strong>Hydra</strong> \u2014 absolutely no motorized vehicles. Donkeys, water taxis, or on foot.' },
+            { icon: '\ud83c\udff0', text: '<strong>Monemvasia</strong> \u2014 hidden medieval town behind a massive rock. Famous Malvasia wine.' },
+            { icon: '\ud83c\udfdb\ufe0f', text: '<strong>Ancient Epidaurus</strong> \u2014 14,000-seat theatre with perfect acoustics. UNESCO World Heritage.' },
+            { icon: '\ud83c\udf7a', text: '<strong>Nafplio</strong> \u2014 Greece\'s first capital. Palamidi fortress, 999 steps to the top.' },
+            { icon: '\ud83c\udf4b', text: '<strong>Poros</strong> \u2014 30,000 lemon trees in the Lemon Forest. Fragrant in spring.' }
+        ],
+        days: [
+            { day: 1, dest: 'Alimos \u2192 Aegina', nm: 18, hours: '3\u20134h', note: 'Temple of Aphaia. Famous pistachios. Perdika village.' },
+            { day: 2, dest: 'Aegina \u2192 Agistri', nm: 4, hours: '45min', note: 'Tiny pine island. Turquoise water. Decompression stop.' },
+            { day: 3, dest: 'Agistri \u2192 Epidavros', nm: 15, hours: '3h', note: 'Ancient theatre (taxi from port). Incredible acoustics.' },
+            { day: 4, dest: 'Epidavros \u2192 Nafplio', nm: 15, hours: '3h', note: 'Most beautiful old town in Greece. Palamidi & Bourtzi.' },
+            { day: 5, dest: 'Nafplio (rest day)', nm: 0, hours: '\u2014', note: 'Optional: day trip to Mycenae (30min taxi). Wine tasting in Nemea.' },
+            { day: 6, dest: 'Nafplio \u2192 Porto Heli', nm: 25, hours: '4\u20135h', note: '"Greek Riviera." Nearly enclosed bay. Submerged ancient city.' },
+            { day: 7, dest: 'Porto Heli \u2192 Spetses', nm: 6, hours: '1\u20131.5h', note: 'No cars. Horse carriages. Bouboulina Museum. Patralis tavern.' },
+            { day: 8, dest: 'Spetses \u2192 Leonidio', nm: 23, hours: '4\u20135h', note: 'Red cliff approach by sea. World-class climbing. Tsakonian dialect.' },
+            { day: 9, dest: 'Leonidio \u2192 Monemvasia', nm: 33, hours: '5\u20137h', note: '"Gibraltar of the East." Medieval fortress town. Malvasia wine.' },
+            { day: 10, dest: 'Monemvasia (rest day)', nm: 0, hours: '\u2014', note: 'Walk upper town ruins. Wine tasting. Swim off fortress walls.' },
+            { day: 11, dest: 'Monemvasia \u2192 Ermioni', nm: 41, hours: '6\u20138h', note: 'Longest leg. Authentic fishing town. Great downwind sail.' },
+            { day: 12, dest: 'Ermioni \u2192 Hydra', nm: 10, hours: '2h', note: 'No cars. Leonard Cohen\'s home. Sunset at Hydronetta bar.' },
+            { day: 13, dest: 'Hydra \u2192 Poros', nm: 12, hours: '2\u20133h', note: '200m channel feels like a river. Lemon Forest. Clock tower.' },
+            { day: 14, dest: 'Poros \u2192 Alimos', nm: 30, hours: '5\u20136h', note: 'Optional Methana hot springs stop. Return by 17:00.' }
+        ],
+        stops: [
+            { name: 'Alimos Marina', coords: [37.9130, 23.7000], note: 'Start/End' },
+            { name: 'Aegina', coords: [37.7500, 23.4333], note: 'Pistachios & temple' },
+            { name: 'Agistri', coords: [37.6900, 23.3400], note: 'Pine island' },
+            { name: 'Epidavros', coords: [37.6316, 23.1588], note: 'Ancient theatre' },
+            { name: 'Nafplio', coords: [37.5667, 22.8000], note: 'First capital' },
+            { name: 'Porto Heli', coords: [37.3167, 23.1500], note: 'Greek Riviera' },
+            { name: 'Spetses', coords: [37.2667, 23.1500], note: 'No cars' },
+            { name: 'Leonidio', coords: [37.1633, 22.8600], note: 'Red cliffs' },
+            { name: 'Monemvasia', coords: [36.6867, 23.0500], note: 'Medieval rock' },
+            { name: 'Ermioni', coords: [37.3833, 23.2500], note: 'Fishing town' },
+            { name: 'Hydra', coords: [37.3567, 23.5667], note: 'Car-free' },
+            { name: 'Poros', coords: [37.4967, 23.4533], note: 'Lemon Forest' },
+            { name: 'Alimos (return)', coords: [37.9130, 23.7000], note: 'End' }
+        ]
+    },
+    {
+        id: 'deep-cyclades',
+        name: 'Deep & Small Cyclades',
+        emoji: '\ud83c\udf00',
+        color: '#4a6e3d',
+        colorLight: '#ecf2e8',
+        totalNM: 310,
+        sailingDays: 11,
+        restDays: 3,
+        difficulty: 4,
+        difficultyLabel: 'Intermediate-Advanced',
+        base: 'Lavrion',
+        type: 'Round trip',
+        tagline: 'Authentic, untouched islands. Folegandros, Amorgos, Koufonisia, Anafi \u2014 the real Cyclades.',
+        description: 'For sailors who want the real Greece. These are the islands the tourists haven\'t found yet: Folegandros with its cliff-top Chora, Sikinos with 270 inhabitants, Amorgos from The Big Blue, and Koufonisia with Caribbean-quality water. The route is more demanding but infinitely rewarding.',
+        weather: { air: '18\u201322\u00b0C', sea: '16\u201318\u00b0C', wind: 'F3\u20135, variable', rain: '3\u20134 days in April' },
+        pros: ['Virtually no tourists', 'Extraordinary food (Sifnos)', 'Most authentic experience', 'Caribbean-quality water (Koufonisia)'],
+        cons: ['Limited harbor space', 'Some exposed anchorages', 'Fewer provisions on small islands', 'Requires weather flexibility'],
+        highlights: [
+            { icon: '\ud83c\udfe0', text: '<strong>Folegandros Chora</strong> \u2014 cliff-edge village, no airport. Medieval Kastro with houses as ramparts.' },
+            { icon: '\ud83c\udfde\ufe0f', text: '<strong>Koufonisia</strong> \u2014 population 400. Caribbean water. Gala: a beach inside a cave.' },
+            { icon: '\u26ea', text: '<strong>Amorgos Monastery</strong> \u2014 Hozoviotissa (1088 AD) clings to a 367m cliff. 8 floors, 5m deep.' },
+            { icon: '\ud83c\udfd4\ufe0f', text: '<strong>Anafi</strong> \u2014 270 inhabitants. Highest monolith in eastern Mediterranean.' },
+            { icon: '\ud83c\udf7d\ufe0f', text: '<strong>Sifnos</strong> \u2014 birthplace of Greece\'s most famous chef. Revithada, mastelo, melopita.' }
+        ],
+        days: [
+            { day: 1, dest: 'Lavrion \u2192 Kythnos', nm: 27, hours: '4\u20135h', note: 'Kolona double beach. Loutra hot springs harbor.' },
+            { day: 2, dest: 'Kythnos \u2192 Sifnos', nm: 27, hours: '4\u20135h', note: 'Vathy anchorage. Tsikali taverna. Must eat: revithada.' },
+            { day: 3, dest: 'Sifnos (rest day)', nm: 0, hours: '\u2014', note: 'Walk village paths. Chrissopigi monastery. Eat everywhere.' },
+            { day: 4, dest: 'Sifnos \u2192 Folegandros', nm: 26, hours: '5\u20136h', note: 'Pass Polyaigos (uninhabited). Karavostasi port. Cliff-top Chora.' },
+            { day: 5, dest: 'Folegandros (explore)', nm: 0, hours: '\u2014', note: 'Golden Cave by dinghy. Panagia church sunset. Kastro quarter.' },
+            { day: 6, dest: 'Folegandros \u2192 Sikinos', nm: 10, hours: '2\u20133h', note: 'Most untouched island. 270 people. Kapari taverna in Kastro.' },
+            { day: 7, dest: 'Sikinos \u2192 Ios \u2192 Amorgos', nm: 35, hours: '6\u20137h', note: 'Longest leg. Ios lunch stop. Katapola harbor by evening.' },
+            { day: 8, dest: 'Amorgos (rest day)', nm: 0, hours: '\u2014', note: 'Hike to Hozoviotissa monastery. Chora windmills. Tranzistoraki taverna.' },
+            { day: 9, dest: 'Amorgos \u2192 Koufonisia', nm: 16, hours: '3\u20135h', note: 'Stop at Kalotiri Bay (meltemi-proof). Koufonisi harbor.' },
+            { day: 10, dest: 'Koufonisia (explore)', nm: 0, hours: '\u2014', note: 'Walk entire island in 2h. Pori beach. Gala cave. Capetan Nikolas taverna.' },
+            { day: 11, dest: 'Koufonisia \u2192 Anafi', nm: 40, hours: '7\u20138h', note: 'Most adventurous leg. Skip if weather bad. Kalamos monolith.' },
+            { day: 12, dest: 'Anafi \u2192 Santorini/Ios', nm: 25, hours: '4\u20136h', note: 'Repositioning. Vlichada marina on Santorini south coast.' },
+            { day: 13, dest: 'Ios/Santorini \u2192 Paros/Naxos', nm: 30, hours: '5h', note: 'Transit north. Naoussa or Naxos town for last night.' },
+            { day: 14, dest: 'Paros \u2192 Serifos \u2192 Lavrion', nm: 70, hours: '10\u201312h', note: 'Long return. Split at Serifos if needed. Early start.' }
+        ],
+        stops: [
+            { name: 'Lavrion', coords: [37.7133, 24.0567], note: 'Start/End' },
+            { name: 'Kythnos', coords: [37.3833, 24.4167], note: 'Hot springs' },
+            { name: 'Sifnos', coords: [37.0333, 24.7167], note: 'Food capital' },
+            { name: 'Folegandros', coords: [36.6333, 24.9167], note: 'Cliff Chora' },
+            { name: 'Sikinos', coords: [36.7000, 25.1167], note: '270 inhabitants' },
+            { name: 'Ios', coords: [36.7270, 25.2630], note: 'Lunch stop' },
+            { name: 'Amorgos', coords: [36.8500, 25.9000], note: 'The Big Blue' },
+            { name: 'Koufonisia', coords: [36.9333, 25.6000], note: 'Caribbean water' },
+            { name: 'Anafi', coords: [36.3500, 25.7667], note: 'Remote paradise' },
+            { name: 'Santorini', coords: [36.3932, 25.4615], note: 'Transit' },
+            { name: 'Paros', coords: [37.0833, 25.1500], note: 'Transit' },
+            { name: 'Lavrion (return)', coords: [37.7133, 24.0567], note: 'End' }
+        ]
+    },
+    {
+        id: 'dodecanese',
+        name: 'Dodecanese to Rhodes',
+        emoji: '\u2693',
+        color: '#6e3d5a',
+        colorLight: '#f2e8ee',
+        totalNM: 267,
+        sailingDays: 10,
+        restDays: 3,
+        difficulty: 3,
+        difficultyLabel: 'Intermediate',
+        base: 'Lavrion',
+        type: 'One-way (fly back)',
+        tagline: 'Epic one-way adventure: Patmos, Kos, Symi, Rhodes. UNESCO sites and active volcanoes.',
+        description: 'The grand adventure route. Transit through the Cyclades to reach the Dodecanese, then island-hop south through Patmos (Book of Revelation), Leros, Kalymnos, Kos, volcanic Nisyros, the painted harbor of Symi, ending at medieval Rhodes. Fly home from Rhodes.',
+        weather: { air: '20\u201325\u00b0C', sea: '17\u201318\u00b0C', wind: 'F3\u20135 (8\u201315kt)', rain: '2\u20133 days in April' },
+        pros: ['Warmest water & air', 'Two UNESCO World Heritage Sites', 'Active volcano (Nisyros)', 'Medieval Rhodes is extraordinary'],
+        cons: ['One-way fee (\u20ac800\u20131500)', '3 transit days from Athens', 'Fly home from Rhodes', 'Some seasonal closures in April'],
+        highlights: [
+            { icon: '\ud83d\udcdc', text: '<strong>Patmos</strong> \u2014 Cave of the Apocalypse. Where St. John wrote the Book of Revelation. UNESCO.' },
+            { icon: '\ud83c\udf0b', text: '<strong>Nisyros</strong> \u2014 walk inside an active volcanic caldera. Fumaroles, sulfur crystals, heat.' },
+            { icon: '\ud83c\udfa8', text: '<strong>Symi</strong> \u2014 hundreds of pastel neoclassical mansions from sponge-diving wealth. Most photographed harbor in Greece.' },
+            { icon: '\ud83c\udff0', text: '<strong>Rhodes</strong> \u2014 one of the best-preserved medieval walled cities in the world. Street of the Knights.' },
+            { icon: '\ud83e\uddd7', text: '<strong>Kalymnos</strong> \u2014 2,700+ climbing routes. Sponge diving heritage. Colorful Pothia harbor.' }
+        ],
+        days: [
+            { day: 1, dest: 'Lavrion \u2192 Kea', nm: 14, hours: '2\u20133h', note: 'Easy first sail. Vourkari bay.' },
+            { day: 2, dest: 'Kea \u2192 Mykonos', nm: 55, hours: '8\u201310h', note: 'Long transit. Optional Syros stop.' },
+            { day: 3, dest: 'Mykonos \u2192 Patmos', nm: 65, hours: '10\u201312h', note: 'Dawn start. Big transit day. Alternative: break at Ikaria.' },
+            { day: 4, dest: 'Patmos (rest)', nm: 0, hours: '\u2014', note: 'Monastery of St. John. Cave of the Apocalypse. Chora.' },
+            { day: 5, dest: 'Patmos \u2192 Lipsi', nm: 12, hours: '2\u20133h', note: 'Tiny unspoiled island. Winery. Katsadia bay anchorage.' },
+            { day: 6, dest: 'Lipsi \u2192 Leros', nm: 10, hours: '1.5\u20132h', note: 'Art Deco Lakki. Castle of Leros at sunset.' },
+            { day: 7, dest: 'Leros \u2192 Kalymnos', nm: 12, hours: '2\u20133h', note: 'Climbing mecca. Sponge diving. Vathys fjord.' },
+            { day: 8, dest: 'Kalymnos \u2192 Kos', nm: 10, hours: '1.5\u20132h', note: 'Asklepieion. Hippocrates\' birthplace. Cycling island.' },
+            { day: 9, dest: 'Kos (rest)', nm: 0, hours: '\u2014', note: 'Asklepieion in morning. Zia village for sunset. Resupply.' },
+            { day: 10, dest: 'Kos \u2192 Nisyros', nm: 18, hours: '3\u20134h', note: 'Active volcano! Walk inside Stefanos crater. Pali harbor.' },
+            { day: 11, dest: 'Nisyros \u2192 Symi', nm: 35, hours: '6\u20137h', note: 'Longest Dodecanese leg. Gialos harbor \u2014 the iconic shot.' },
+            { day: 12, dest: 'Symi \u2192 Panormitis', nm: 11, hours: '2h', note: 'Monastery of Archangel Michael. Largest baroque bell tower.' },
+            { day: 13, dest: 'Symi \u2192 Rhodes', nm: 25, hours: '4\u20135h', note: 'Medieval Old Town. Street of the Knights. Mandraki harbor.' },
+            { day: 14, dest: 'Rhodes (rest)', nm: 0, hours: '\u2014', note: 'Palace of Grand Master. Optional day trip to Lindos.' }
+        ],
+        stops: [
+            { name: 'Lavrion', coords: [37.7133, 24.0567], note: 'Start' },
+            { name: 'Kea', coords: [37.6000, 24.3333], note: 'Transit' },
+            { name: 'Mykonos', coords: [37.4467, 25.3289], note: 'Transit' },
+            { name: 'Patmos', coords: [37.3083, 26.5500], note: 'UNESCO' },
+            { name: 'Lipsi', coords: [37.3000, 26.7500], note: 'Quiet gem' },
+            { name: 'Leros', coords: [37.1833, 26.8500], note: 'Art Deco' },
+            { name: 'Kalymnos', coords: [36.9667, 26.9833], note: 'Climbing' },
+            { name: 'Kos', coords: [36.8833, 27.2333], note: 'Hippocrates' },
+            { name: 'Nisyros', coords: [36.5833, 27.1500], note: 'Volcano' },
+            { name: 'Symi', coords: [36.6000, 27.0667], note: 'Painted harbor' },
+            { name: 'Rhodes', coords: [36.4333, 28.2167], note: 'End' }
+        ]
+    },
+    {
+        id: 'sporades',
+        name: 'Sporades Islands',
+        emoji: '\ud83c\udf3f',
+        color: '#3d6e6a',
+        colorLight: '#e8f2f0',
+        totalNM: 120,
+        sailingDays: 10,
+        restDays: 4,
+        difficulty: 2,
+        difficultyLabel: 'Easy-Moderate',
+        base: 'Skiathos (fly in)',
+        type: 'Round trip',
+        tagline: 'Green pine islands, Mamma Mia beaches, Europe\'s largest marine park. Fly to Skiathos.',
+        description: 'The anti-Cyclades. Dense pine forests down to turquoise water, Mamma Mia filming locations, and the monk seal marine park. Fly to Skiathos to avoid the 4-day transit via Evia Channel. Short daily sails of 7\u201315 NM through protected waters.',
+        weather: { air: '15\u201320\u00b0C', sea: '15\u201316\u00b0C', wind: 'F2\u20134 (8\u201314kt)', rain: '4\u20135 days in April' },
+        pros: ['Calmest winds of all routes', 'Lush green scenery', 'Mamma Mia locations', 'Europe\'s largest marine park'],
+        cons: ['Need to fly to Skiathos', 'Coolest water (15\u00b0C)', 'Some places not open in April', 'Marine park permits needed'],
+        highlights: [
+            { icon: '\ud83c\udfac', text: '<strong>Mamma Mia chapel</strong> \u2014 Agios Ioannis Kastri, 106 steps carved into a 100m rock. "The Winner Takes It All."' },
+            { icon: '\ud83e\uddad', text: '<strong>Marine Park</strong> \u2014 Mediterranean monk seal habitat. Fewer than 700 left worldwide.' },
+            { icon: '\ud83c\udf3f', text: '<strong>Skopelos</strong> \u2014 50%+ pine forest. 120 churches. Famous twisted cheese pie (tyropita).' },
+            { icon: '\ud83d\udea2', text: '<strong>Peristera shipwreck</strong> \u2014 Greece\'s first underwater museum. 5th century BC, 3,000+ amphorae at 21\u201328m.' },
+            { icon: '\u26ea', text: '<strong>Kyra Panagia</strong> \u2014 uninhabited island, single monk. Monastery from 1100 AD. Planitis Bay \u2014 "feels like a lake."' }
+        ],
+        days: [
+            { day: 1, dest: 'Fly Athens \u2192 Skiathos', nm: 0, hours: '\u2014', note: '35 min flight. Board boat. Explore Skiathos town.' },
+            { day: 2, dest: 'Skiathos coast', nm: 6, hours: '1\u20132h', note: 'Koukounaries Beach \u2014 "one of the best in the Med." Pine forest.' },
+            { day: 3, dest: 'Skiathos \u2192 Agnontas, Skopelos', nm: 15, hours: '3h', note: 'Pine-covered bay. Freshest seafood. Lobster pasta.' },
+            { day: 4, dest: 'Agnontas \u2192 Skopelos Town', nm: 5, hours: '1h', note: 'Prettiest town in Sporades. 120 churches. Cheese pie.' },
+            { day: 5, dest: 'Skopelos north coast', nm: 12, hours: '2\u20133h', note: 'Mamma Mia chapel + Kastani Beach. Glossa. Agnanti restaurant.' },
+            { day: 6, dest: 'Skopelos \u2192 Alonissos', nm: 12, hours: '2\u20133h', note: 'Patitiri port. Old Town (Chora) 200m above sea. Sunset.' },
+            { day: 7, dest: 'Alonissos: Steni Vala + Peristera', nm: 10, hours: '2h', note: 'Fishing village. Underwater museum (5th C. BC shipwreck).' },
+            { day: 8, dest: 'Alonissos \u2192 Kyra Panagia', nm: 15, hours: '3\u20134h', note: 'Marine Park Zone A. Permit required (\u20ac33.50 + \u20ac5.50/person). Monastery.' },
+            { day: 9, dest: 'Kyra Panagia \u2192 Panormos, Skopelos', nm: 20, hours: '4h', note: 'Return south. Pine forest anchorage. Beach tavernas.' },
+            { day: 10, dest: 'Panormos \u2192 Skiathos', nm: 15, hours: '3h', note: 'Last Sporades evening. Stock up. Nightlife.' },
+            { day: 11, dest: 'Skiathos (rest)', nm: 0, hours: '\u2014', note: 'Return boat. Fly to Athens or continue exploring.' }
+        ],
+        stops: [
+            { name: 'Skiathos', coords: [39.1620, 23.4890], note: 'Start/End' },
+            { name: 'Koukounaries', coords: [39.1500, 23.4000], note: 'Best beach' },
+            { name: 'Agnontas', coords: [39.1050, 23.7200], note: 'Seafood cove' },
+            { name: 'Skopelos Town', coords: [39.1220, 23.7260], note: '120 churches' },
+            { name: 'Glossa', coords: [39.1580, 23.6300], note: 'Mamma Mia' },
+            { name: 'Alonissos (Patitiri)', coords: [39.1450, 23.8550], note: 'Marine park gate' },
+            { name: 'Steni Vala', coords: [39.1750, 23.9100], note: 'Fishing village' },
+            { name: 'Kyra Panagia', coords: [39.2800, 24.0600], note: 'Uninhabited' },
+            { name: 'Panormos', coords: [39.1350, 23.7000], note: 'Pine anchorage' },
+            { name: 'Skiathos (return)', coords: [39.1620, 23.4890], note: 'End' }
+        ]
+    },
+    {
+        id: 'ionian',
+        name: 'Ionian Islands',
+        emoji: '\ud83c\udf34',
+        color: '#5a3d6e',
+        colorLight: '#ede8f2',
+        totalNM: 217,
+        sailingDays: 13,
+        restDays: 1,
+        difficulty: 1,
+        difficultyLabel: 'Easiest',
+        base: 'Lefkas Marina (fly Preveza)',
+        type: 'Round trip',
+        tagline: 'The gentlest sailing in Greece. Emerald water, Venetian towns, Odysseus\' home. Fly to Preveza.',
+        description: 'Completely different character from the Aegean. Venice ruled these islands for 400 years \u2014 expect pastel buildings, Italian-influenced food, and cantada music. The calmest sailing in all of Greece, with emerald-green water and lush pine forests. Includes Ithaca (home of Odysseus), Kefalonia (Mamma Mia caves), and Zakynthos (Shipwreck Beach).',
+        weather: { air: '18\u201324\u00b0C', sea: '16\u201318\u00b0C', wind: 'F2\u20134 (6\u201315kt, NW)', rain: '5\u20137 days in April' },
+        pros: ['Easiest sailing in Med', 'Venetian architecture', 'Emerald water color', 'Perfect for families'],
+        cons: ['Fly to Preveza (not Athens)', 'Most rain of any region', 'Light wind = motoring days', 'Not "classic Greek" scenery'],
+        highlights: [
+            { icon: '\ud83d\udcda', text: '<strong>Ithaca</strong> \u2014 Odysseus\' legendary home. Cave of the Nymphs. Vathi \u2014 deep fjord-like harbor.' },
+            { icon: '\ud83d\udca7', text: '<strong>Melissani Cave</strong> \u2014 underground turquoise lake. Midday sun floods through collapsed roof.' },
+            { icon: '\ud83d\udea2', text: '<strong>Navagio Beach</strong> \u2014 Zakynthos. The most photographed beach in Greece. Shipwreck in white sand cliffs.' },
+            { icon: '\ud83c\udfdb\ufe0f', text: '<strong>Fiskardo</strong> \u2014 only Kefalonia village to survive the 1953 earthquake. Venetian architecture intact.' },
+            { icon: '\ud83d\udc22', text: '<strong>Zakynthos turtles</strong> \u2014 Loggerhead sea turtle (Caretta Caretta) nesting ground. National marine park.' }
+        ],
+        days: [
+            { day: 1, dest: 'Lefkas \u2192 Sivota', nm: 15, hours: '3h', note: 'Largest natural cove in Ionian. "12 Gods" taverna. Lobster.' },
+            { day: 2, dest: 'Sivota \u2192 Meganisi', nm: 11, hours: '2.5h', note: 'Fewer than 1,000 people. Papanikolis Cave (WWII sub spot).' },
+            { day: 3, dest: 'Meganisi \u2192 Kastos', nm: 10, hours: '2h', note: 'Population ~50. Smallest inhabited Ionian island. Total peace.' },
+            { day: 4, dest: 'Kastos \u2192 Ithaca (Vathi)', nm: 19, hours: '4h', note: 'Home of Odysseus. Deep natural harbor. Cave of the Nymphs.' },
+            { day: 5, dest: 'Ithaca: Vathi \u2192 Kioni', nm: 14, hours: '3h', note: 'Postcard village. No cars in center. Gidaki Bay for snorkeling.' },
+            { day: 6, dest: 'Kioni \u2192 Fiskardo', nm: 16, hours: '3.5h', note: 'Only village surviving 1953 earthquake. Venetian. Mini Portofino.' },
+            { day: 7, dest: 'Fiskardo \u2192 Agia Efimia', nm: 15, hours: '3h', note: 'Melissani Cave (taxi). Underground turquoise lake. Robola wine.' },
+            { day: 8, dest: 'Agia Efimia \u2192 Zakynthos', nm: 33, hours: '6\u20137h', note: 'Longest leg. Open water. Zakynthos Town. Venetian castle.' },
+            { day: 9, dest: 'Zakynthos (rest)', nm: 0, hours: '\u2014', note: 'Rent car: Navagio Beach, Blue Caves, turtle spotting in Laganas.' },
+            { day: 10, dest: 'Zakynthos \u2192 Poros', nm: 22, hours: '4\u20135h', note: 'Back to Kefalonia. "Real" Kefalonia. Authentic tavernas.' },
+            { day: 11, dest: 'Poros \u2192 Ithaca (Frikes)', nm: 20, hours: '4h', note: 'North coast of Ithaca. Quieter than Kioni.' },
+            { day: 12, dest: 'Frikes \u2192 Kalamos', nm: 20, hours: '4h', note: 'Wild mountainous island. Port Leone ghost village (1953 earthquake).' },
+            { day: 13, dest: 'Kalamos \u2192 Nidri', nm: 12, hours: '2.5h', note: 'Sailing hub of Lefkas. Views to Skorpios (Onassis island).' },
+            { day: 14, dest: 'Nidri \u2192 Lefkas Marina', nm: 10, hours: '2h', note: 'Easy return. Refuel. Check-out.' }
+        ],
+        stops: [
+            { name: 'Lefkas Marina', coords: [38.8333, 20.7000], note: 'Start/End' },
+            { name: 'Sivota', coords: [38.7400, 20.7300], note: 'Natural cove' },
+            { name: 'Meganisi', coords: [38.6500, 20.7700], note: 'Hidden gem' },
+            { name: 'Kastos', coords: [38.5500, 20.9000], note: 'Population 50' },
+            { name: 'Vathi, Ithaca', coords: [38.3650, 20.7200], note: 'Odysseus' },
+            { name: 'Kioni', coords: [38.4500, 20.7000], note: 'Postcard village' },
+            { name: 'Fiskardo', coords: [38.4500, 20.5800], note: 'Venetian' },
+            { name: 'Agia Efimia', coords: [38.3800, 20.5200], note: 'Melissani Cave' },
+            { name: 'Zakynthos', coords: [37.7870, 20.8979], note: 'Navagio Beach' },
+            { name: 'Poros, Kefalonia', coords: [38.1500, 20.7200], note: 'Authentic' },
+            { name: 'Frikes, Ithaca', coords: [38.4600, 20.6700], note: 'Quiet fishing' },
+            { name: 'Kalamos', coords: [38.6200, 20.9300], note: 'Wild island' },
+            { name: 'Nidri', coords: [38.7100, 20.7400], note: 'Sailing hub' },
+            { name: 'Lefkas (return)', coords: [38.8333, 20.7000], note: 'End' }
+        ]
+    }
+];
+
+// ============================================
+// MAP
+// ============================================
+
+const map = L.map('map', {
+    zoomControl: false
+}).setView([37.5, 25.0], 7);
+
+L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '\u00a9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> \u00a9 <a href="https://carto.com/">CARTO</a>',
+    maxZoom: 19
+}).addTo(map);
+
+let currentLayers = [];
+let activeRouteIndex = null;
+
+function clearMap() {
+    currentLayers.forEach(l => map.removeLayer(l));
+    currentLayers = [];
+}
+
+function showRouteOnMap(index) {
+    clearMap();
+    const route = ROUTES[index];
+    const coords = route.stops.map(s => s.coords);
+
+    // Polyline
+    const polyline = L.polyline(coords, {
+        color: route.color,
+        weight: 3,
+        opacity: 0.7,
+        smoothFactor: 1,
+        dashArray: '8 6'
+    }).addTo(map);
+    currentLayers.push(polyline);
+
+    // Markers
+    route.stops.forEach((stop, i) => {
+        const isEndpoint = i === 0 || i === route.stops.length - 1;
+        const marker = L.circleMarker(stop.coords, {
+            radius: isEndpoint ? 8 : 6,
+            fillColor: route.color,
+            color: '#fff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: isEndpoint ? 1 : 0.85
         }).addTo(map);
-        
-        // Route data
-        const routes = [
-            {
-                name: "Classic Cyclades",
-                color: "#60a5fa",
-                stops: [
-                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start/End" },
-                    { name: "Kea", coords: [37.6000, 24.3333], note: "First stop" },
-                    { name: "Mykonos", coords: [37.4467, 25.3289], note: "Nightlife & beaches" },
-                    { name: "Paros", coords: [37.0833, 25.1500], note: "Beautiful beaches" },
-                    { name: "Naxos", coords: [37.1033, 25.3783], note: "Largest Cycladic island" },
-                    { name: "Ios", coords: [36.7270, 25.2630], note: "Golden Beach" },
-                    { name: "Santorini", coords: [36.3932, 25.4615], note: "Famous sunsets" },
-                    { name: "Milos", coords: [36.7434, 24.4446], note: "Volcanic beaches" },
-                    { name: "Serifos", coords: [37.1567, 24.7333], note: "Charming Chora" },
-                    { name: "Kythnos", coords: [37.3833, 24.4167], note: "Hot springs" },
-                    { name: "Piraeus (Return)", coords: [37.9475, 23.6370], note: "Back home" }
-                ]
-            },
-            {
-                name: "Saronic & Peloponnese",
-                color: "#34d399",
-                stops: [
-                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start/End" },
-                    { name: "Aegina", coords: [37.7500, 23.4333], note: "Temple of Aphaia" },
-                    { name: "Poros", coords: [37.4967, 23.4533], note: "Pine-covered island" },
-                    { name: "Hydra", coords: [37.3567, 23.5667], note: "No cars allowed!" },
-                    { name: "Spetses", coords: [37.2667, 23.1500], note: "Elegant mansions" },
-                    { name: "Monemvasia", coords: [36.6867, 23.0500], note: "Medieval fortress town" },
-                    { name: "Elafonisos", coords: [36.4833, 22.9500], note: "Pink sand beach" },
-                    { name: "Navplion", coords: [37.5667, 22.8000], note: "Historic town" },
-                    { name: "Piraeus (Return)", coords: [37.9475, 23.6370], note: "Back home" }
-                ]
-            },
-            {
-                name: "Cyclades Deep Loop",
-                color: "#f472b6",
-                stops: [
-                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start/End" },
-                    { name: "Kythnos", coords: [37.3833, 24.4167], note: "Traditional village" },
-                    { name: "Serifos", coords: [37.1567, 24.7333], note: "Mining history" },
-                    { name: "Sifnos", coords: [37.0333, 24.7167], note: "Great food!" },
-                    { name: "Milos", coords: [36.7434, 24.4446], note: "Sarakiniko beach" },
-                    { name: "Folegandros", coords: [36.6333, 24.9167], note: "Cliff-top Chora" },
-                    { name: "Sikinos", coords: [36.7000, 25.1167], note: "Untouched beauty" },
-                    { name: "Ios", coords: [36.7270, 25.2630], note: "Youthful energy" },
-                    { name: "Santorini", coords: [36.3932, 25.4615], note: "Caldera views" },
-                    { name: "Anafi", coords: [36.3500, 25.7667], note: "Remote paradise" },
-                    { name: "Amorgos", coords: [36.8500, 25.9000], note: "Monastery of Hozoviotissa" },
-                    { name: "Naxos", coords: [37.1033, 25.3783], note: "Portara gate" },
-                    { name: "Syros", coords: [37.4333, 24.9167], note: "Ermoupoli capital" },
-                    { name: "Piraeus (Return)", coords: [37.9475, 23.6370], note: "Back home" }
-                ]
-            },
-            {
-                name: "Northern Cyclades & Evia",
-                color: "#fbbf24",
-                stops: [
-                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start/End" },
-                    { name: "Kea", coords: [37.6000, 24.3333], note: "Ancient Karthea" },
-                    { name: "Andros", coords: [37.8333, 24.9500], note: "Museums & trails" },
-                    { name: "Tinos", coords: [37.5667, 25.1667], note: "Pilgrimage site" },
-                    { name: "Mykonos", coords: [37.4467, 25.3289], note: "Windmills" },
-                    { name: "Delos", coords: [37.4000, 25.2667], note: "UNESCO ruins" },
-                    { name: "Syros", coords: [37.4333, 24.9167], note: "Neoclassical beauty" },
-                    { name: "Cape Sounion", coords: [37.6500, 24.0167], note: "Temple of Poseidon" },
-                    { name: "Piraeus (Return)", coords: [37.9475, 23.6370], note: "Back home" }
-                ]
-            },
-            {
-                name: "Dodecanese One-Way",
-                color: "#a78bfa",
-                stops: [
-                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start" },
-                    { name: "Patmos", coords: [37.3083, 26.5500], note: "Revelation Cave" },
-                    { name: "Lipsi", coords: [37.3000, 26.7500], note: "Quiet beaches" },
-                    { name: "Leros", coords: [37.1833, 26.8500], note: "Italian architecture" },
-                    { name: "Kalymnos", coords: [36.9667, 26.9833], note: "Sponge diving" },
-                    { name: "Kos", coords: [36.8833, 27.2333], note: "Hippocrates birthplace" },
-                    { name: "Nisyros", coords: [36.5833, 27.1500], note: "Active volcano" },
-                    { name: "Symi", coords: [36.6000, 27.0667], note: "Colorful neoclassical" },
-                    { name: "Rhodes", coords: [36.4333, 28.2167], note: "Medieval Old Town" }
-                ]
-            }
-        ];
-        
-        let currentLayers = [];
-        
-        function showRoute(index) {
-            // Clear existing layers
-            currentLayers.forEach(layer => map.removeLayer(layer));
-            currentLayers = [];
-            
-            // Update active state
-            document.querySelectorAll('.route-card').forEach((card, i) => {
-                card.classList.toggle('active', i === index);
-            });
-            
-            const route = routes[index];
-            const coords = route.stops.map(s => s.coords);
-            
-            // Draw route line
-            const polyline = L.polyline(coords, {
-                color: route.color,
-                weight: 3,
-                opacity: 0.8,
-                smoothFactor: 1
-            }).addTo(map);
-            currentLayers.push(polyline);
-            
-            // Add markers
-            route.stops.forEach((stop, i) => {
-                const marker = L.circleMarker(stop.coords, {
-                    radius: i === 0 || i === route.stops.length - 1 ? 10 : 7,
-                    fillColor: route.color,
-                    color: '#fff',
-                    weight: 2,
-                    opacity: 1,
-                    fillOpacity: 0.9
-                }).addTo(map);
-                
-                marker.bindPopup(`
-                    <h4>${stop.name}</h4>
-                    <p>${stop.note}</p>
-                    <p><strong>Stop ${i + 1}</strong></p>
-                `);
-                
-                currentLayers.push(marker);
-            });
-            
-            // Fit map to route
-            map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+
+        marker.bindPopup(`
+            <h4>${stop.name}</h4>
+            <p class="popup-note">${stop.note}</p>
+            <p class="popup-stats">Stop ${i + 1} of ${route.stops.length}</p>
+        `);
+
+        currentLayers.push(marker);
+    });
+
+    map.fitBounds(polyline.getBounds(), { padding: [60, 60] });
+}
+
+// ============================================
+// SIDEBAR ROUTE CARDS
+// ============================================
+
+function renderRouteCards() {
+    const container = document.getElementById('routesList');
+    container.innerHTML = ROUTES.map((route, i) => `
+        <div class="route-card" data-index="${i}" style="--card-color: ${route.color}" onclick="selectRoute(${i})">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${route.color};border-radius:2px 0 0 2px;opacity:0.6"></div>
+            <div class="route-card-header">
+                <h3>${route.emoji} ${route.name}</h3>
+                <span class="route-card-badge" style="background:${route.colorLight};color:${route.color}">${route.type}</span>
+            </div>
+            <p>${route.tagline}</p>
+            <div class="route-card-stats">
+                <span class="route-card-stat">\u2693 ${route.totalNM} NM</span>
+                <span class="route-card-stat">\u23f1 ${route.sailingDays} sailing days</span>
+                <span class="route-card-stat">\u2693 ${route.base}</span>
+                <span class="route-card-stat">${'\u2b24'.repeat(route.difficulty)}${'&#9675;'.repeat(5 - route.difficulty)}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+function selectRoute(index) {
+    activeRouteIndex = index;
+
+    // Update active state
+    document.querySelectorAll('.route-card').forEach((card, i) => {
+        card.classList.toggle('active', i === index);
+        card.style.borderColor = i === index ? ROUTES[i].color : 'transparent';
+    });
+
+    showRouteOnMap(index);
+    showDetail(index);
+}
+
+// ============================================
+// DETAIL PANEL
+// ============================================
+
+function showDetail(index) {
+    const route = ROUTES[index];
+    const panel = document.getElementById('detailPanel');
+    panel.classList.add('open');
+
+    // On mobile, hide sidebar
+    if (window.innerWidth <= 900) {
+        document.getElementById('sidebar').style.display = 'none';
+    }
+
+    document.getElementById('detailTitle').innerHTML = `${route.emoji} ${route.name}`;
+
+    document.getElementById('detailMeta').innerHTML = `
+        <span class="detail-meta-item">\u2693 ${route.totalNM} NM total</span>
+        <span class="detail-meta-item">\u23f1 ${route.sailingDays} sailing + ${route.restDays} rest days</span>
+        <span class="detail-meta-item">\ud83d\udea2 From ${route.base}</span>
+        <span class="detail-meta-item">\ud83d\udea9 ${route.type}</span>
+    `;
+
+    // Difficulty dots
+    const diffHtml = Array.from({length: 5}, (_, i) =>
+        `<span class="difficulty-dot ${i < route.difficulty ? 'filled' : ''}"></span>`
+    ).join('') + `<span class="difficulty-label">${route.difficultyLabel}</span>`;
+    document.getElementById('detailDifficulty').innerHTML = diffHtml;
+
+    // Content
+    let html = '';
+
+    // Description
+    html += `<div class="detail-section">
+        <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6">${route.description}</p>
+    </div>`;
+
+    // Weather
+    html += `<div class="detail-section">
+        <div class="detail-section-title">Weather (Late April)</div>
+        <div class="weather-grid">
+            <div class="weather-item"><div class="weather-item-label">Air Temp</div><div class="weather-item-value">${route.weather.air}</div></div>
+            <div class="weather-item"><div class="weather-item-label">Sea Temp</div><div class="weather-item-value">${route.weather.sea}</div></div>
+            <div class="weather-item"><div class="weather-item-label">Wind</div><div class="weather-item-value">${route.weather.wind}</div></div>
+            <div class="weather-item"><div class="weather-item-label">Rain</div><div class="weather-item-value">${route.weather.rain}</div></div>
+        </div>
+    </div>`;
+
+    // Highlights
+    html += `<div class="detail-section">
+        <div class="detail-section-title">Highlights</div>
+        <div class="highlights-list">
+            ${route.highlights.map(h => `
+                <div class="highlight-item">
+                    <span class="highlight-icon">${h.icon}</span>
+                    <span class="highlight-text">${h.text}</span>
+                </div>
+            `).join('')}
+        </div>
+    </div>`;
+
+    // Day-by-day
+    html += `<div class="detail-section">
+        <div class="detail-section-title">Day-by-Day Itinerary</div>
+        ${route.days.map(d => `
+            <div class="day-item">
+                <div class="day-number" style="background:${route.color}">${d.day}</div>
+                <div class="day-info">
+                    <div class="day-destination">${d.dest}</div>
+                    <div class="day-stats">
+                        ${d.nm > 0 ? `<span>${d.nm} NM</span>` : ''}
+                        <span>${d.hours}</span>
+                    </div>
+                    <div class="day-highlight">${d.note}</div>
+                </div>
+            </div>
+        `).join('')}
+    </div>`;
+
+    // Pros / Cons
+    html += `<div class="detail-section">
+        <div class="detail-section-title">Pros & Cons</div>
+        <div class="pros-cons">
+            <div class="pros-list">
+                <div class="pros-label">\u2714 Pros</div>
+                ${route.pros.map(p => `<div class="pro-item">${p}</div>`).join('')}
+            </div>
+            <div class="cons-list">
+                <div class="cons-label">\u2718 Cons</div>
+                ${route.cons.map(c => `<div class="con-item">${c}</div>`).join('')}
+            </div>
+        </div>
+    </div>`;
+
+    document.getElementById('detailContent').innerHTML = html;
+}
+
+function hideDetail() {
+    document.getElementById('detailPanel').classList.remove('open');
+    if (window.innerWidth <= 900) {
+        document.getElementById('sidebar').style.display = 'flex';
+    }
+}
+
+document.getElementById('detailBack').addEventListener('click', hideDetail);
+
+// ============================================
+// VOTING
+// ============================================
+
+const VOTE_API = '/api';
+let hasVoted = false;
+
+function renderVoteButtons() {
+    const container = document.getElementById('voteButtons');
+    container.innerHTML = ROUTES.map((route, i) => `
+        <button class="vote-btn" data-route="${route.id}" style="background:${route.color}"
+            onclick="castVote('${route.id}')" disabled>
+            ${route.name.split(' ')[0]}
+        </button>
+    `).join('');
+}
+
+const voterInput = document.getElementById('voterName');
+const savedVoter = localStorage.getItem('sailing-voter');
+if (savedVoter) {
+    voterInput.value = savedVoter;
+    enableVoteButtons();
+}
+
+voterInput.addEventListener('input', () => {
+    if (voterInput.value.trim().length > 0) {
+        enableVoteButtons();
+    } else {
+        disableVoteButtons();
+    }
+});
+
+function enableVoteButtons() {
+    document.querySelectorAll('.vote-btn').forEach(b => b.disabled = false);
+}
+
+function disableVoteButtons() {
+    document.querySelectorAll('.vote-btn').forEach(b => b.disabled = true);
+}
+
+async function castVote(routeId) {
+    const name = voterInput.value.trim();
+    if (!name) return;
+    localStorage.setItem('sailing-voter', name);
+    disableVoteButtons();
+
+    try {
+        const res = await fetch(`${VOTE_API}/vote`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, route: routeId })
+        });
+        const data = await res.json();
+        if (data.success) {
+            hasVoted = true;
+            showResults(data.tally, data.voters);
+        } else {
+            // Fallback: local storage vote
+            localVote(name, routeId);
         }
-        
-        // Show first route by default
-        showRoute(0);
-    </script>
+    } catch (err) {
+        // Fallback: local storage vote
+        localVote(name, routeId);
+    }
+}
+
+function localVote(name, routeId) {
+    let votes = JSON.parse(localStorage.getItem('sailing-votes') || '{}');
+    votes[name] = routeId;
+    localStorage.setItem('sailing-votes', JSON.stringify(votes));
+
+    // Build tally
+    const tally = {};
+    const voters = {};
+    ROUTES.forEach(r => { tally[r.id] = 0; voters[r.id] = []; });
+    Object.entries(votes).forEach(([n, r]) => {
+        if (tally[r] !== undefined) {
+            tally[r]++;
+            voters[r].push(n);
+        }
+    });
+
+    hasVoted = true;
+    showResults(tally, voters);
+}
+
+function showResults(tally, voters) {
+    const resultDiv = document.getElementById('voteResult');
+    resultDiv.classList.add('show');
+
+    const total = Object.values(tally).reduce((a, b) => a + b, 0) || 1;
+
+    let html = '';
+    ROUTES.forEach(route => {
+        const count = tally[route.id] || 0;
+        const pct = Math.round((count / total) * 100);
+        const names = (voters && voters[route.id]) || [];
+        html += `
+            <div class="tally-row">
+                <span style="color:${route.color};min-width:60px;font-size:0.72rem">${route.name.split(' ')[0]}</span>
+                <div class="tally-bar-bg">
+                    <div class="tally-bar" style="width:${pct}%;background:${route.color}"></div>
+                </div>
+                <span class="tally-count" style="color:${route.color}">${count}</span>
+            </div>
+        `;
+        if (names.length > 0) {
+            html += `<div class="tally-voters" style="padding-left:65px;margin-bottom:0.2rem">${names.join(', ')}</div>`;
+        }
+    });
+
+    document.getElementById('voteTally').innerHTML = html;
+}
+
+async function fetchResults() {
+    try {
+        const res = await fetch(`${VOTE_API}/results`);
+        const data = await res.json();
+        if (data.tally) showResults(data.tally, data.voters);
+    } catch (err) {
+        // Try local
+        const votes = JSON.parse(localStorage.getItem('sailing-votes') || '{}');
+        if (Object.keys(votes).length > 0) {
+            const tally = {};
+            const voters = {};
+            ROUTES.forEach(r => { tally[r.id] = 0; voters[r.id] = []; });
+            Object.entries(votes).forEach(([n, r]) => {
+                if (tally[r] !== undefined) { tally[r]++; voters[r].push(n); }
+            });
+            showResults(tally, voters);
+        }
+    }
+}
+
+// ============================================
+// INIT
+// ============================================
+
+renderRouteCards();
+renderVoteButtons();
+fetchResults();
+
+// Show first route by default
+selectRoute(0);
+
+// Update weather overlay per selected route
+function updateWeatherOverlay(index) {
+    const route = ROUTES[index];
+    const overlay = document.getElementById('weatherOverlay');
+    overlay.querySelector('.weather-overlay-title').textContent = `${route.name} — Late April`;
+    const rows = overlay.querySelectorAll('.weather-overlay-row');
+    rows[0].querySelector('span:last-child').textContent = route.weather.air;
+    rows[1].querySelector('span:last-child').textContent = route.weather.sea;
+    rows[2].querySelector('span:last-child').textContent = route.weather.wind;
+}
+
+// Override selectRoute to also update overlay
+const origSelect = selectRoute;
+window.selectRoute = function(index) {
+    origSelect(index);
+    updateWeatherOverlay(index);
+};
+
+// Initial weather update
+updateWeatherOverlay(0);
+</script>
 </body>
 </html>
