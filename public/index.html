@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hellas Seilruter — April 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Screen 1: Entry -->
+  <div id="entry" class="screen active">
+    <div class="entry-container">
+      <div class="entry-eyebrow">En seiltur i Hellas</div>
+      <h1 class="entry-title">Hvor skal vi<br><em>seile?</em></h1>
+      <div class="entry-divider"></div>
+      <p class="entry-intro">6 ruter gjennom det greske øyriket. 14 dager. April–mai 2026. Utforsk rutene, se detaljene, og stem på din favoritt.</p>
+      <div class="name-field">
+        <label for="nameInput">Hvem er du?</label>
+        <input type="text" id="nameInput" placeholder="Fornavn" autocomplete="given-name" spellcheck="false" />
+      </div>
+      <button id="enterBtn" class="primary-btn" disabled>
+        <span>Se rutene</span>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="entry-footnote">18. april &ndash; 2. mai 2026</div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Routes -->
+  <div id="routes" class="screen">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="top-left">
+          <span class="top-eyebrow">Seilruter Hellas 2026</span>
+          <span class="top-voter" id="voterLabel"></span>
+        </div>
+        <div class="top-right">
+          <div class="live-tally" id="liveTally"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Map -->
+    <div id="map-section">
+      <div id="map"></div>
+      <div class="map-legend" id="mapLegend"></div>
+    </div>
+
+    <!-- Weather strip -->
+    <div class="weather-strip">
+      <div class="weather-inner">
+        <div class="weather-item">
+          <span class="weather-icon">🌡</span>
+          <span class="weather-label">Luft</span>
+          <span class="weather-value">19–22°C</span>
+        </div>
+        <div class="weather-divider"></div>
+        <div class="weather-item">
+          <span class="weather-icon">🌊</span>
+          <span class="weather-label">Sjø</span>
+          <span class="weather-value">16–18°C</span>
+        </div>
+        <div class="weather-divider"></div>
+        <div class="weather-item">
+          <span class="weather-icon">💨</span>
+          <span class="weather-label">Vind</span>
+          <span class="weather-value">F3–4 (8–16 kn)</span>
+        </div>
+        <div class="weather-divider"></div>
+        <div class="weather-item">
+          <span class="weather-icon">☀️</span>
+          <span class="weather-label">Sol</span>
+          <span class="weather-value">~13t dagslys</span>
+        </div>
+        <div class="weather-divider"></div>
+        <div class="weather-item">
+          <span class="weather-icon">🌧</span>
+          <span class="weather-label">Regn</span>
+          <span class="weather-value">2–5 dager</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Route cards -->
+    <div class="routes-container" id="routesContainer">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+
+  <!-- Screen 3: Route detail -->
+  <div id="detail" class="screen">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <button class="back-btn" id="backBtn">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16 10H4m0 0l4-4m-4 4l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Tilbake</span>
+        </button>
+        <span class="top-eyebrow" id="detailRouteLabel"></span>
+      </div>
+    </header>
+    <div class="detail-content" id="detailContent">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <!-- Screen 4: Confirmation -->
+  <div id="confirmation" class="screen">
+    <div class="confirm-container">
+      <div class="confirm-icon">&check;</div>
+      <h2 id="confirmMsg">Takk!</h2>
+      <p id="confirmDetail" class="confirm-detail"></p>
+      <div class="confirm-tally" id="confirmTally"></div>
+      <button id="changeBtn" class="secondary-btn">Endre stemme</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="routes-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

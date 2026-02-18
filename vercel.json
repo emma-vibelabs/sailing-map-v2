@@ -1,7 +1,7 @@
 {
+  "buildCommand": "",
+  "outputDirectory": "public",
   "rewrites": [
-    { "source": "/api/vote", "destination": "/api/vote" },
-    { "source": "/api/results", "destination": "/api/results" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/api/(.*)", "destination": "/api/$1" }
   ]
 }
