@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athens Sailing Routes - 2 Week Itineraries</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a1628;
+            color: white;
+            height: 100vh;
+            display: flex;
+        }
+        
+        #sidebar {
+            width: 320px;
+            background: linear-gradient(180deg, #1a2744 0%, #0d1929 100%);
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        h1 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 0.85em;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+        
+        .route-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .route-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+        
+        .route-card.active {
+            border-color: currentColor;
+            background: rgba(255,255,255,0.12);
+        }
+        
+        .route-card h3 {
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+        
+        .route-card p {
+            font-size: 0.8em;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        
+        .route-card .duration {
+            font-size: 0.7em;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+        
+        #map {
+            flex: 1;
+            height: 100vh;
+        }
+        
+        .route-1 { border-color: #60a5fa; color: #60a5fa; }
+        .route-2 { border-color: #34d399; color: #34d399; }
+        .route-3 { border-color: #f472b6; color: #f472b6; }
+        .route-4 { border-color: #fbbf24; color: #fbbf24; }
+        .route-5 { border-color: #a78bfa; color: #a78bfa; }
+        
+        .info-box {
+            background: rgba(0,0,0,0.7);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.8em;
+        }
+        
+        .info-box h4 {
+            margin-bottom: 8px;
+            color: #60a5fa;
+        }
+        
+        .info-box ul {
+            margin-left: 15px;
+            color: #94a3b8;
+        }
+        
+        .info-box li {
+            margin-bottom: 5px;
+        }
+        
+        .leaflet-popup-content {
+            color: #1a2744;
+        }
+        
+        .leaflet-popup-content h4 {
+            margin: 0 0 5px 0;
+            color: #1e40af;
+        }
+        
+        .leaflet-popup-content p {
+            margin: 0;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <h1>⛵ Athens Sailing Routes</h1>
+        <p class="subtitle">2-Week Itineraries from Piraeus</p>
+        
+        <div class="route-card route-1" onclick="showRoute(0)">
+            <h3>🌊 Classic Cyclades</h3>
+            <p>Mykonos, Paros, Naxos, Santorini, Milos - the iconic Greek experience with stunning beaches and vibrant nightlife.</p>
+            <p class="duration">⚠️ Note: Can be windy (Meltemi) July-Aug</p>
+        </div>
+        
+        <div class="route-card route-2" onclick="showRoute(1)">
+            <h3>🏛️ Saronic & Peloponnese</h3>
+            <p>Hydra, Spetses, Monemvasia, Navplion - sheltered waters perfect for beginners, rich in history.</p>
+            <p class="duration">✓ Best for: Calmer waters, shorter distances</p>
+        </div>
+        
+        <div class="route-card route-3" onclick="showRoute(2)">
+            <h3>🌀 Cyclades Deep Loop</h3>
+            <p>Sifnos, Folegandros, Sikinos, Amorgos, Anafi - authentic, less touristy islands with traditional Greek culture.</p>
+            <p class="duration">⚠️ More sailing hours required</p>
+        </div>
+        
+        <div class="route-card route-4" onclick="showRoute(3)">
+            <h3>⛰️ Northern Cyclades & Evia</h3>
+            <p>Andros, Tinos, Delos, Syros - mix of islands and mainland, includes UNESCO archaeological site.</p>
+            <p class="duration">✓ Great for: History & culture lovers</p>
+        </div>
+        
+        <div class="route-card route-5" onclick="showRoute(4)">
+            <h3>🌅 Dodecanese One-Way</h3>
+            <p>Patmos, Leros, Kos, Symi, Rhodes - adventure route with longer passages, exotic island feel.</p>
+            <p class="duration">⚠️ One-way fees may apply</p>
+        </div>
+        
+        <div class="info-box">
+            <h4>💡 Sailing Tips</h4>
+            <ul>
+                <li>Best months: May-June, Sept-Oct</li>
+                <li>Less wind, fewer crowds</li>
+                <li>July-Aug: Hot & windy (Meltemi)</li>
+                <li>Click a route to see it on map</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="map"></div>
+    
+    <script>
+        // Initialize map centered on Aegean
+        const map = L.map('map').setView([37.5, 25.0], 8);
+        
+        // Add tile layer (dark style)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '©OpenStreetMap, ©CartoDB',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // Route data
+        const routes = [
+            {
+                name: "Classic Cyclades",
+                color: "#60a5fa",
+                stops: [
+                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start/End" },
+                    { name: "Kea", coords: [37.6000, 24.3333], note: "First stop" },
+                    { name: "Mykonos", coords: [37.4467, 25.3289], note: "Nightlife & beaches" },
+                    { name: "Paros", coords: [37.0833, 25.1500], note: "Beautiful beaches" },
+                    { name: "Naxos", coords: [37.1033, 25.3783], note: "Largest Cycladic island" },
+                    { name: "Ios", coords: [36.7270, 25.2630], note: "Golden Beach" },
+                    { name: "Santorini", coords: [36.3932, 25.4615], note: "Famous sunsets" },
+                    { name: "Milos", coords: [36.7434, 24.4446], note: "Volcanic beaches" },
+                    { name: "Serifos", coords: [37.1567, 24.7333], note: "Charming Chora" },
+                    { name: "Kythnos", coords: [37.3833, 24.4167], note: "Hot springs" },
+                    { name: "Piraeus (Return)", coords: [37.9475, 23.6370], note: "Back home" }
+                ]
+            },
+            {
+                name: "Saronic & Peloponnese",
+                color: "#34d399",
+                stops: [
+                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start/End" },
+                    { name: "Aegina", coords: [37.7500, 23.4333], note: "Temple of Aphaia" },
+                    { name: "Poros", coords: [37.4967, 23.4533], note: "Pine-covered island" },
+                    { name: "Hydra", coords: [37.3567, 23.5667], note: "No cars allowed!" },
+                    { name: "Spetses", coords: [37.2667, 23.1500], note: "Elegant mansions" },
+                    { name: "Monemvasia", coords: [36.6867, 23.0500], note: "Medieval fortress town" },
+                    { name: "Elafonisos", coords: [36.4833, 22.9500], note: "Pink sand beach" },
+                    { name: "Navplion", coords: [37.5667, 22.8000], note: "Historic town" },
+                    { name: "Piraeus (Return)", coords: [37.9475, 23.6370], note: "Back home" }
+                ]
+            },
+            {
+                name: "Cyclades Deep Loop",
+                color: "#f472b6",
+                stops: [
+                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start/End" },
+                    { name: "Kythnos", coords: [37.3833, 24.4167], note: "Traditional village" },
+                    { name: "Serifos", coords: [37.1567, 24.7333], note: "Mining history" },
+                    { name: "Sifnos", coords: [37.0333, 24.7167], note: "Great food!" },
+                    { name: "Milos", coords: [36.7434, 24.4446], note: "Sarakiniko beach" },
+                    { name: "Folegandros", coords: [36.6333, 24.9167], note: "Cliff-top Chora" },
+                    { name: "Sikinos", coords: [36.7000, 25.1167], note: "Untouched beauty" },
+                    { name: "Ios", coords: [36.7270, 25.2630], note: "Youthful energy" },
+                    { name: "Santorini", coords: [36.3932, 25.4615], note: "Caldera views" },
+                    { name: "Anafi", coords: [36.3500, 25.7667], note: "Remote paradise" },
+                    { name: "Amorgos", coords: [36.8500, 25.9000], note: "Monastery of Hozoviotissa" },
+                    { name: "Naxos", coords: [37.1033, 25.3783], note: "Portara gate" },
+                    { name: "Syros", coords: [37.4333, 24.9167], note: "Ermoupoli capital" },
+                    { name: "Piraeus (Return)", coords: [37.9475, 23.6370], note: "Back home" }
+                ]
+            },
+            {
+                name: "Northern Cyclades & Evia",
+                color: "#fbbf24",
+                stops: [
+                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start/End" },
+                    { name: "Kea", coords: [37.6000, 24.3333], note: "Ancient Karthea" },
+                    { name: "Andros", coords: [37.8333, 24.9500], note: "Museums & trails" },
+                    { name: "Tinos", coords: [37.5667, 25.1667], note: "Pilgrimage site" },
+                    { name: "Mykonos", coords: [37.4467, 25.3289], note: "Windmills" },
+                    { name: "Delos", coords: [37.4000, 25.2667], note: "UNESCO ruins" },
+                    { name: "Syros", coords: [37.4333, 24.9167], note: "Neoclassical beauty" },
+                    { name: "Cape Sounion", coords: [37.6500, 24.0167], note: "Temple of Poseidon" },
+                    { name: "Piraeus (Return)", coords: [37.9475, 23.6370], note: "Back home" }
+                ]
+            },
+            {
+                name: "Dodecanese One-Way",
+                color: "#a78bfa",
+                stops: [
+                    { name: "Piraeus (Athens)", coords: [37.9475, 23.6370], note: "Start" },
+                    { name: "Patmos", coords: [37.3083, 26.5500], note: "Revelation Cave" },
+                    { name: "Lipsi", coords: [37.3000, 26.7500], note: "Quiet beaches" },
+                    { name: "Leros", coords: [37.1833, 26.8500], note: "Italian architecture" },
+                    { name: "Kalymnos", coords: [36.9667, 26.9833], note: "Sponge diving" },
+                    { name: "Kos", coords: [36.8833, 27.2333], note: "Hippocrates birthplace" },
+                    { name: "Nisyros", coords: [36.5833, 27.1500], note: "Active volcano" },
+                    { name: "Symi", coords: [36.6000, 27.0667], note: "Colorful neoclassical" },
+                    { name: "Rhodes", coords: [36.4333, 28.2167], note: "Medieval Old Town" }
+                ]
+            }
+        ];
+        
+        let currentLayers = [];
+        
+        function showRoute(index) {
+            // Clear existing layers
+            currentLayers.forEach(layer => map.removeLayer(layer));
+            currentLayers = [];
+            
+            // Update active state
+            document.querySelectorAll('.route-card').forEach((card, i) => {
+                card.classList.toggle('active', i === index);
+            });
+            
+            const route = routes[index];
+            const coords = route.stops.map(s => s.coords);
+            
+            // Draw route line
+            const polyline = L.polyline(coords, {
+                color: route.color,
+                weight: 3,
+                opacity: 0.8,
+                smoothFactor: 1
+            }).addTo(map);
+            currentLayers.push(polyline);
+            
+            // Add markers
+            route.stops.forEach((stop, i) => {
+                const marker = L.circleMarker(stop.coords, {
+                    radius: i === 0 || i === route.stops.length - 1 ? 10 : 7,
+                    fillColor: route.color,
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.9
+                }).addTo(map);
+                
+                marker.bindPopup(`
+                    <h4>${stop.name}</h4>
+                    <p>${stop.note}</p>
+                    <p><strong>Stop ${i + 1}</strong></p>
+                `);
+                
+                currentLayers.push(marker);
+            });
+            
+            // Fit map to route
+            map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+        }
+        
+        // Show first route by default
+        showRoute(0);
+    </script>
+</body>
+</html>
