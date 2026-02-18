@@ -23,88 +23,100 @@ function unsplash(query, w = 600, h = 400) {
   };
 }
 
-/* --- Curated hero images per route (Unsplash search terms for reliable loading) --- */
+/* --- Curated hero images per route (Unsplash photo IDs) --- */
 const ROUTE_HEROES = {
-  'classic-cyclades': 'santorini+oia+blue+dome+caldera',
-  'saronic-gulf':     'hydra+greece+harbor+boats',
-  'deep-cyclades':    'folegandros+greece+cliff+village',
-  'dodecanese':       'rhodes+medieval+old+town+cobblestone',
-  'sporades':         'skopelos+greece+green+coast+aerial',
-  'ionian':           'zakynthos+navagio+shipwreck+beach',
+  'classic-cyclades': '1746917833825-9d834847ed56',  // Santorini blue dome
+  'saronic-gulf':     '1756155062023-524adfefb747',  // Hydra harbor
+  'deep-cyclades':    '1513921789195-fe5dd0f15c64',  // Folegandros cliff
+  'dodecanese':       '1680205415325-3ceebea06319',  // Rhodes old town
+  'sporades':         '1630926517544-58f45c00804a',  // Skopelos coast
+  'ionian':           '1571021785662-712e369a2829',  // Zakynthos Navagio
 };
 
 function heroUrl(routeId, w = 800, h = 400) {
-  const q = ROUTE_HEROES[routeId];
-  if (!q) return '';
-  return `https://source.unsplash.com/${w}x${h}/?${q}`;
+  const id = ROUTE_HEROES[routeId];
+  if (!id) return '';
+  return `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=80&auto=format`;
 }
 
 function heroThumb(routeId) {
-  const q = ROUTE_HEROES[routeId];
-  if (!q) return '';
-  return `https://source.unsplash.com/160x160/?${q}`;
+  const id = ROUTE_HEROES[routeId];
+  if (!id) return '';
+  return `https://images.unsplash.com/photo-${id}?w=160&h=160&fit=crop&q=75&auto=format`;
 }
 
-/* --- Stop images (search-URL based — always works) --- */
-const STOP_IMAGES = {
-  'Lavrion':          'lavrion+greece+marina',
-  'Kea (Vourkari)':   'kea+greece+island',
-  'Kea':              'kea+greece+island',
-  'Kythnos (Loutra)': 'kythnos+greece+thermal',
-  'Serifos (Livadi)': 'serifos+greece+village',
-  'Sifnos (Vathi)':   'sifnos+greece+pottery',
-  'Milos (Adamas)':   'milos+greece+sarakiniko',
-  'Folegandros':      'folegandros+greece+cliff',
-  'Santorini (Vlichada)': 'santorini+greece+caldera',
-  'Ios':              'ios+greece+chora+cyclades',
-  'Paros (Naoussa)':  'paros+naoussa+greece',
-  'Naxos':            'naxos+portara+greece',
-  'Aegina':           'aegina+greece+temple',
-  'Agistri':          'agistri+greece+turquoise',
-  'Epidavros':        'epidaurus+ancient+theater',
-  'Nafplio':          'nafplio+greece+fortress',
-  'Porto Heli':       'porto+heli+greece',
-  'Spetses':          'spetses+greece+harbor',
-  'Leonidio (Plaka)': 'leonidio+greece+red+cliffs',
-  'Monemvasia':       'monemvasia+greece+castle',
-  'Ermioni':          'ermioni+greece+harbor',
-  'Hydra':            'hydra+greece+harbor+donkeys',
-  'Poros':            'poros+greece+clock+tower',
-  'Sikinos':          'sikinos+greece+island',
-  'Amorgos (Katapola)': 'amorgos+greece+monastery',
-  'Koufonisia':       'koufonisia+greece+beach',
-  'Patmos':           'patmos+greece+monastery',
-  'Lipsi':            'lipsi+greece+island',
-  'Leros (Lakki)':    'leros+greece+art+deco',
-  'Kalymnos':         'kalymnos+greece+climbing',
-  'Kos':              'kos+greece+asklepion',
-  'Nisyros':          'nisyros+greece+volcano',
-  'Symi':             'symi+greece+colorful+harbor',
-  'Rhodes':           'rhodes+greece+medieval+city',
-  'Mykonos':          'mykonos+greece+windmills',
-  'Eretria':          'eretria+evia+greece',
-  'Chalkis':          'chalkis+euripus+bridge',
-  'Orei':             'evia+greece+coast',
-  'Skiathos':         'skiathos+greece+beach',
-  'Skopelos (Glossa)': 'skopelos+mamma+mia+church',
-  'Skopelos Town':    'skopelos+town+greece',
-  'Alonissos (Patitiri)': 'alonissos+greece+marine+park',
-  'Lefkas Marina':    'lefkada+greece+marina',
-  'Sivota, Lefkas':   'sivota+lefkada+greece',
-  'Meganisi':         'meganisi+greece+turquoise',
-  'Kastos':           'kastos+greece+island',
-  'Ithaca (Vathi)':   'ithaca+greece+vathi',
-  'Ithaca (Kioni)':   'ithaca+kioni+greece',
-  'Fiskardo, Kefalonia': 'fiskardo+kefalonia+greece',
-  'Agia Efimia, Kefalonia': 'kefalonia+melissani+cave',
-  'Zakynthos':        'zakynthos+navagio+shipwreck',
-  'Poros, Kefalonia':  'kefalonia+poros+greece',
+/* --- Stop images: curated Unsplash photo IDs --- */
+const STOP_PHOTO_IDS = {
+  'Santorini':        '1722581174702-706197ded63d',
+  'Hydra':            '1752835178514-f31f93a3b540',
+  'Mykonos':          '1678188453562-a4dcc0560b46',
+  'Milos':            '1691698765088-1d174cd82d4a',
+  'Folegandros':      '1513921789195-fe5dd0f15c64',
+  'Monemvasia':       '1578352792169-bfeb8f0fdd54',
+  'Rhodes':           '1758908298722-e7702206499c',
+  'Zakynthos':        '1508855173839-a6d69c12573a',
+  'Skopelos':         '1729852965211-816161d2427b',
+  'Sifnos':           '1664221790054-78fc6951f942',
+  'Naxos':            '1599671170975-73a8113aa994',
+  'Paros':            '1602008194020-13ac6665ebdb',
+  'Kea':              '1507445761851-c6c3c69b4512',
+  'Aegina':           '1758559616527-35f149122a12',
+  'Spetses':          '1653162115460-6c1afb5bf892',
+  'Poros':            '1661329942813-7520558a2108',
+  'Ios':              '1601581875031-e3af5bfb27a8',
+  'Serifos':          '1564958067585-fccc925f088a',
+  'Patmos':           '1730562934913-17f443692079',
+  'Symi':             '1672175157505-950ca6ecc637',
+  'Kos':              '1691246806224-a6e9dde3678d',
+  'Kefalonia':        '1563017210-41ccecc98ff1',
+  'Skiathos':         '1630926517544-58f45c00804a',  // Using Sporades coast
+  'Alonissos':        '1631720070979-30d8eb728ce4',
+  'Nafplio':          '1543233260-15610a3d2275',
+};
+
+/* Fallback search terms for stops without curated IDs */
+const STOP_SEARCH_TERMS = {
+  'Lavrion':          'greece marina boats',
+  'Kythnos':          'greek island white village',
+  'Agistri':          'turquoise water greece',
+  'Epidavros':        'epidaurus ancient theater',
+  'Porto Heli':       'greece bay boats turquoise',
+  'Leonidio':         'red cliffs greece',
+  'Ermioni':          'greek fishing village harbor',
+  'Sikinos':          'greek island minimal',
+  'Amorgos':          'amorgos cliff monastery',
+  'Koufonisia':       'greek island turquoise beach',
+  'Lipsi':            'greek island church blue',
+  'Leros':            'art deco mediterranean',
+  'Kalymnos':         'greek island climbing',
+  'Nisyros':          'volcanic crater greece',
+  'Eretria':          'evia greece coast',
+  'Chalkis':          'bridge greece euripus',
+  'Orei':             'evia coast greece',
+  'Meganisi':         'turquoise bay greece island',
+  'Kastos':           'small greek island',
+  'Ithaca':           'ithaca greece harbor',
+  'Fiskardo':         'kefalonia fiskardo harbor',
+  'Agia Efimia':      'melissani cave kefalonia',
+  'Sivota':           'sivota bay greece',
+  'Lefkas':           'lefkada greece coast',
 };
 
 function stopImageUrl(stopName, w = 400, h = 300) {
-  const key = Object.keys(STOP_IMAGES).find(k => stopName.startsWith(k) || stopName.includes(k));
-  const q = key ? STOP_IMAGES[key] : encodeURIComponent(stopName + '+greece');
-  return `https://source.unsplash.com/${w}x${h}/?${q}`;
+  // Try curated photo ID first
+  const cleanName = stopName.replace(/ \(.*\)$/, '').replace(/, .*$/, '').replace(/ \/.*$/, '');
+  for (const [key, id] of Object.entries(STOP_PHOTO_IDS)) {
+    if (cleanName.includes(key) || stopName.includes(key)) {
+      return `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=75&auto=format`;
+    }
+  }
+  // Fallback: use a generic Greece photo from our curated set
+  // Pick based on name hash to get variety
+  const fallbackIds = Object.values(STOP_PHOTO_IDS);
+  let hash = 0;
+  for (let i = 0; i < stopName.length; i++) hash = (hash * 31 + stopName.charCodeAt(i)) | 0;
+  const fallback = fallbackIds[Math.abs(hash) % fallbackIds.length];
+  return `https://images.unsplash.com/photo-${fallback}?w=${w}&h=${h}&fit=crop&q=75&auto=format`;
 }
 
 function stopThumbUrl(stopName) {
