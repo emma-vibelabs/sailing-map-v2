@@ -12,7 +12,7 @@
 </head>
 <body>
 
-  <!-- Screen 1: Entry -->
+  <!-- Screen 1: Entry (overlay) -->
   <div id="entry" class="screen active">
     <div class="entry-container">
       <div class="entry-eyebrow">En seiltur i Hellas</div>
@@ -31,84 +31,81 @@
     </div>
   </div>
 
-  <!-- Screen 2: Routes -->
-  <div id="routes" class="screen">
-    <header class="top-bar">
-      <div class="top-bar-inner">
-        <div class="top-left">
-          <span class="top-eyebrow">Seilruter Hellas 2026</span>
-          <span class="top-voter" id="voterLabel"></span>
+  <!-- Screen 2: App (split layout) -->
+  <div id="app" class="screen">
+    <!-- Side panel -->
+    <div id="panel" class="panel">
+      <div class="panel-header">
+        <div class="panel-top-row">
+          <span class="panel-eyebrow">Seilruter Hellas 2026</span>
+          <span class="panel-voter" id="voterLabel"></span>
         </div>
-        <div class="top-right">
-          <div class="live-tally" id="liveTally"></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Map -->
-    <div id="map-section">
-      <div id="map"></div>
-      <div class="map-legend" id="mapLegend"></div>
-    </div>
-
-    <!-- Weather strip -->
-    <div class="weather-strip">
-      <div class="weather-inner">
-        <div class="weather-item">
-          <span class="weather-icon">🌡</span>
-          <span class="weather-label">Luft</span>
-          <span class="weather-value">19–22°C</span>
-        </div>
-        <div class="weather-divider"></div>
-        <div class="weather-item">
-          <span class="weather-icon">🌊</span>
-          <span class="weather-label">Sjø</span>
-          <span class="weather-value">16–18°C</span>
-        </div>
-        <div class="weather-divider"></div>
-        <div class="weather-item">
-          <span class="weather-icon">💨</span>
-          <span class="weather-label">Vind</span>
-          <span class="weather-value">F3–4 (8–16 kn)</span>
-        </div>
-        <div class="weather-divider"></div>
-        <div class="weather-item">
-          <span class="weather-icon">☀️</span>
-          <span class="weather-label">Sol</span>
-          <span class="weather-value">~13t dagslys</span>
-        </div>
-        <div class="weather-divider"></div>
-        <div class="weather-item">
-          <span class="weather-icon">🌧</span>
-          <span class="weather-label">Regn</span>
-          <span class="weather-value">2–5 dager</span>
+        <div class="panel-nav">
+          <button class="nav-tab active" data-tab="routes">Ruter</button>
+          <button class="nav-tab" data-tab="stops">Stopp</button>
         </div>
       </div>
-    </div>
 
-    <!-- Route cards -->
-    <div class="routes-container" id="routesContainer">
-      <!-- Cards injected by JS -->
-    </div>
-  </div>
+      <!-- Panel content: Routes list -->
+      <div id="panelRoutes" class="panel-section active">
+        <div id="routesContainer" class="routes-list">
+          <!-- Injected by JS -->
+        </div>
+      </div>
 
-  <!-- Screen 3: Route detail -->
-  <div id="detail" class="screen">
-    <header class="top-bar">
-      <div class="top-bar-inner">
-        <button class="back-btn" id="backBtn">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16 10H4m0 0l4-4m-4 4l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Tilbake</span>
+      <!-- Panel content: Route detail -->
+      <div id="panelRouteDetail" class="panel-section">
+        <button class="back-link" id="backToRoutes">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M16 10H4m0 0l4-4m-4 4l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Alle ruter
         </button>
-        <span class="top-eyebrow" id="detailRouteLabel"></span>
+        <div id="routeDetailContent"><!-- Injected --></div>
       </div>
-    </header>
-    <div class="detail-content" id="detailContent">
-      <!-- Injected by JS -->
+
+      <!-- Panel content: Stops list -->
+      <div id="panelStops" class="panel-section">
+        <div class="stops-search">
+          <input type="text" id="stopSearch" placeholder="Søk i stopp..." spellcheck="false" />
+        </div>
+        <div id="stopsContainer" class="stops-list">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Panel content: Stop detail -->
+      <div id="panelStopDetail" class="panel-section">
+        <button class="back-link" id="backToStops">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M16 10H4m0 0l4-4m-4 4l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Alle stopp
+        </button>
+        <div id="stopDetailContent"><!-- Injected --></div>
+      </div>
+
+      <!-- Live tally (bottom of panel) -->
+      <div class="panel-footer">
+        <div class="live-tally" id="liveTally"></div>
+      </div>
+    </div>
+
+    <!-- Map container -->
+    <div id="mapContainer" class="map-container">
+      <div id="map"></div>
+      <!-- Weather overlay -->
+      <div class="weather-overlay" id="weatherOverlay">
+        <span class="weather-chip">🌡 19–22°C</span>
+        <span class="weather-chip">🌊 16–18°C</span>
+        <span class="weather-chip">💨 F3–4</span>
+        <span class="weather-chip">☀️ ~13t</span>
+      </div>
+    </div>
+
+    <!-- Mobile bottom sheet handle -->
+    <div id="bottomSheetHandle" class="bottom-sheet-handle">
+      <div class="handle-bar"></div>
     </div>
   </div>
 
-  <!-- Screen 4: Confirmation -->
+  <!-- Screen 3: Confirmation (overlay) -->
   <div id="confirmation" class="screen">
     <div class="confirm-container">
       <div class="confirm-icon">&check;</div>

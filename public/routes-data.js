@@ -12,6 +12,135 @@ const ROUTE_COLORS = [
   '#6a2d8a', // Ionian — purple
 ];
 
+/* --- Unsplash image helper --- */
+function unsplash(query, w = 600, h = 400) {
+  const q = encodeURIComponent(query);
+  return {
+    url: `https://images.unsplash.com/photo-placeholder?w=${w}&h=${h}&fit=crop&q=75`,
+    search: `https://source.unsplash.com/${w}x${h}/?${q}`,
+    thumb: `https://source.unsplash.com/160x160/?${q}`,
+    alt: query,
+  };
+}
+
+/* --- Curated hero images per route (Unsplash search terms for reliable loading) --- */
+const ROUTE_HEROES = {
+  'classic-cyclades': 'santorini+oia+blue+dome+caldera',
+  'saronic-gulf':     'hydra+greece+harbor+boats',
+  'deep-cyclades':    'folegandros+greece+cliff+village',
+  'dodecanese':       'rhodes+medieval+old+town+cobblestone',
+  'sporades':         'skopelos+greece+green+coast+aerial',
+  'ionian':           'zakynthos+navagio+shipwreck+beach',
+};
+
+function heroUrl(routeId, w = 800, h = 400) {
+  const q = ROUTE_HEROES[routeId];
+  if (!q) return '';
+  return `https://source.unsplash.com/${w}x${h}/?${q}`;
+}
+
+function heroThumb(routeId) {
+  const q = ROUTE_HEROES[routeId];
+  if (!q) return '';
+  return `https://source.unsplash.com/160x160/?${q}`;
+}
+
+/* --- Stop images (search-URL based — always works) --- */
+const STOP_IMAGES = {
+  'Lavrion':          'lavrion+greece+marina',
+  'Kea (Vourkari)':   'kea+greece+island',
+  'Kea':              'kea+greece+island',
+  'Kythnos (Loutra)': 'kythnos+greece+thermal',
+  'Serifos (Livadi)': 'serifos+greece+village',
+  'Sifnos (Vathi)':   'sifnos+greece+pottery',
+  'Milos (Adamas)':   'milos+greece+sarakiniko',
+  'Folegandros':      'folegandros+greece+cliff',
+  'Santorini (Vlichada)': 'santorini+greece+caldera',
+  'Ios':              'ios+greece+chora+cyclades',
+  'Paros (Naoussa)':  'paros+naoussa+greece',
+  'Naxos':            'naxos+portara+greece',
+  'Aegina':           'aegina+greece+temple',
+  'Agistri':          'agistri+greece+turquoise',
+  'Epidavros':        'epidaurus+ancient+theater',
+  'Nafplio':          'nafplio+greece+fortress',
+  'Porto Heli':       'porto+heli+greece',
+  'Spetses':          'spetses+greece+harbor',
+  'Leonidio (Plaka)': 'leonidio+greece+red+cliffs',
+  'Monemvasia':       'monemvasia+greece+castle',
+  'Ermioni':          'ermioni+greece+harbor',
+  'Hydra':            'hydra+greece+harbor+donkeys',
+  'Poros':            'poros+greece+clock+tower',
+  'Sikinos':          'sikinos+greece+island',
+  'Amorgos (Katapola)': 'amorgos+greece+monastery',
+  'Koufonisia':       'koufonisia+greece+beach',
+  'Patmos':           'patmos+greece+monastery',
+  'Lipsi':            'lipsi+greece+island',
+  'Leros (Lakki)':    'leros+greece+art+deco',
+  'Kalymnos':         'kalymnos+greece+climbing',
+  'Kos':              'kos+greece+asklepion',
+  'Nisyros':          'nisyros+greece+volcano',
+  'Symi':             'symi+greece+colorful+harbor',
+  'Rhodes':           'rhodes+greece+medieval+city',
+  'Mykonos':          'mykonos+greece+windmills',
+  'Eretria':          'eretria+evia+greece',
+  'Chalkis':          'chalkis+euripus+bridge',
+  'Orei':             'evia+greece+coast',
+  'Skiathos':         'skiathos+greece+beach',
+  'Skopelos (Glossa)': 'skopelos+mamma+mia+church',
+  'Skopelos Town':    'skopelos+town+greece',
+  'Alonissos (Patitiri)': 'alonissos+greece+marine+park',
+  'Lefkas Marina':    'lefkada+greece+marina',
+  'Sivota, Lefkas':   'sivota+lefkada+greece',
+  'Meganisi':         'meganisi+greece+turquoise',
+  'Kastos':           'kastos+greece+island',
+  'Ithaca (Vathi)':   'ithaca+greece+vathi',
+  'Ithaca (Kioni)':   'ithaca+kioni+greece',
+  'Fiskardo, Kefalonia': 'fiskardo+kefalonia+greece',
+  'Agia Efimia, Kefalonia': 'kefalonia+melissani+cave',
+  'Zakynthos':        'zakynthos+navagio+shipwreck',
+  'Poros, Kefalonia':  'kefalonia+poros+greece',
+};
+
+function stopImageUrl(stopName, w = 400, h = 300) {
+  const key = Object.keys(STOP_IMAGES).find(k => stopName.startsWith(k) || stopName.includes(k));
+  const q = key ? STOP_IMAGES[key] : encodeURIComponent(stopName + '+greece');
+  return `https://source.unsplash.com/${w}x${h}/?${q}`;
+}
+
+function stopThumbUrl(stopName) {
+  return stopImageUrl(stopName, 160, 160);
+}
+
+/* --- Build global stops index (deduplicated by coords) --- */
+function buildStopsIndex() {
+  const map = new Map();
+  ROUTES.forEach(route => {
+    route.stops.forEach(stop => {
+      if (!stop.coords) return;
+      const key = `${stop.coords[0].toFixed(2)},${stop.coords[1].toFixed(2)}`;
+      if (map.has(key)) {
+        const existing = map.get(key);
+        if (!existing.routes.find(r => r.id === route.id)) {
+          existing.routes.push({ id: route.id, name: route.name, color: route.color, day: stop.day });
+        }
+      } else {
+        map.set(key, {
+          name: stop.name.replace(/ \(.*\)$/, '').replace(/ \/.*$/, '').replace(', Lefkas', '').replace(', Kefalonia', ''),
+          fullName: stop.name,
+          coords: stop.coords,
+          highlight: stop.highlight,
+          anchorage: stop.anchorage,
+          restaurant: stop.restaurant,
+          image: stopImageUrl(stop.name),
+          thumb: stopThumbUrl(stop.name),
+          routes: [{ id: route.id, name: route.name, color: route.color, day: stop.day }],
+        });
+      }
+    });
+  });
+  return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'nb'));
+}
+
 const ROUTES = [
   {
     id: 'classic-cyclades',
